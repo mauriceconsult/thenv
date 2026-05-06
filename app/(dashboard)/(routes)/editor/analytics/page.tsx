@@ -28,6 +28,7 @@ export default async function AnalyticsPage() {
     publishedWriters,
     totalArticles,
     publishedArticles,
+    totalViews,
     formatBreakdown,
     aiImageCount,
     aiTextCount,
@@ -52,7 +53,6 @@ export default async function AnalyticsPage() {
 
   return (
     <div className="p-6 max-w-6xl space-y-8">
-
       {/* ── Header ── */}
       <div className="border-b border-border pb-5">
         <p className="font-mono text-[9px] tracking-[0.2em] uppercase text-muted-foreground mb-1">
@@ -69,7 +69,8 @@ export default async function AnalyticsPage() {
             No data yet
           </p>
           <p className="text-sm text-muted-foreground">
-            Create your first beat and publish some articles to see analytics here.
+            Create your first beat and publish some articles to see analytics
+            here.
           </p>
         </div>
       ) : (
@@ -79,7 +80,7 @@ export default async function AnalyticsPage() {
             <p className="font-mono text-[8px] tracking-[0.2em] uppercase text-muted-foreground mb-3">
               Overview
             </p>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border">
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-px bg-border">
               <DataCard
                 label="Total beats"
                 value={totalWriters}
@@ -91,11 +92,16 @@ export default async function AnalyticsPage() {
                 sub={`${publishedArticles} published`}
               />
               <DataCard
+                label="Article views"
+                value={totalViews}
+                sub="total readership"
+                accent
+              />
+              <DataCard
                 label="Publish rate"
                 value={publishRate}
                 format="percent"
                 sub="of all articles"
-                accent
               />
               <DataCard
                 label="AI assisted"
@@ -112,7 +118,7 @@ export default async function AnalyticsPage() {
                 Articles published — last 12 months
               </p>
               <p className="font-mono text-[9px] text-muted-foreground">
-                {publishedArticles} total
+                {publishedArticles} articles · {totalViews} views
               </p>
             </div>
             <div className="p-5">
@@ -122,7 +128,6 @@ export default async function AnalyticsPage() {
 
           {/* ── Two-column lower section ── */}
           <div className="grid md:grid-cols-2 gap-px bg-border">
-
             {/* Media format breakdown */}
             <div className="bg-background border border-border p-5">
               <p className="font-mono text-[9px] tracking-[0.2em] uppercase text-foreground mb-5">
@@ -180,7 +185,7 @@ export default async function AnalyticsPage() {
           )}
 
           {/* ── AI usage detail ── */}
-          {(aiImageCount + aiTextCount) > 0 && (
+          {aiImageCount + aiTextCount > 0 && (
             <div className="border border-border bg-background">
               <div className="px-5 py-3.5 border-b border-border">
                 <p className="font-mono text-[9px] tracking-[0.2em] uppercase text-foreground">
@@ -207,7 +212,6 @@ export default async function AnalyticsPage() {
               </div>
             </div>
           )}
-
         </>
       )}
     </div>

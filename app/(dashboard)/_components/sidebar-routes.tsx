@@ -26,7 +26,7 @@ const readerRoutes = [
 ];
 
 const editorRoutes = [
-  { icon: List,     label: "Manage posts", href: "/editor/writers"   },
+  { icon: List,     label: "Manage blog", href: "/editor/writers"   },
   { icon: BarChart, label: "Analytics",    href: "/editor/analytics" },
 ];
 

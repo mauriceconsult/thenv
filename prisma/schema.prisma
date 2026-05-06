@@ -48,6 +48,17 @@ model Article {
   aiImageGenId String? // → Studio.ImageGeneration.id
   aiTextGenId  String? // → Studio.TextGeneration.id
 
+  viewCount  Int       @default(0)   // simple running total
+  views      ArticleView[]           // optional: granular per-view log
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+model ArticleView {
+  id        String   @id @default(uuid())
+  articleId String
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  viewedAt  DateTime @default(now())
+
+  @@index([articleId])
 }

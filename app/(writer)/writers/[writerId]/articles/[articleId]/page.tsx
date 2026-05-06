@@ -1,12 +1,12 @@
+// app/(dashboard)/(routes)/writers/[writerId]/articles/[articleId]/page.tsx
+
 import { getArticle } from "@/actions/get-article";
+import { incrementArticleView } from "@/actions/increment-article-view";
 import { redirect } from "next/navigation";
 import Image from "next/image";
 import { auth } from "@clerk/nextjs/server";
 
 // ─── HTML sanitisation ────────────────────────────────────────────────────────
-// The description may have been saved as rich HTML from a previous editor.
-// We strip tags for the standfirst (plain text) but preserve the body.
-// In production replace with a proper sanitiser like `sanitize-html` or `DOMPurify`.
 
 function stripHtml(html: string): string {
   return html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim();
@@ -21,8 +21,6 @@ const ArticleIdPage = async ({
 }) => {
   const { writerId, articleId } = await params;
 
-  // Auth is optional here — public articles don't require sign-in.
-  // userId is passed to getArticle in case future purchase-gating is needed.
   const { userId } = await auth();
 
   const { article, writer } = await getArticle({
@@ -35,7 +33,12 @@ const ArticleIdPage = async ({
     return redirect("/");
   }
 
-  // Clean description for standfirst display
+  // ── Fire view increment (non-blocking, non-fatal) ──────────────────────────
+  // Called after we confirm the article exists and is published.
+  // incrementArticleView swallows its own errors so it never crashes this page.
+  await incrementArticleView(articleId);
+
+  // ── Render ─────────────────────────────────────────────────────────────────
   const standfirst = article.description ? stripHtml(article.description) : null;
 
   return (
@@ -74,23 +77,10 @@ const ArticleIdPage = async ({
             sizes="(max-width: 768px) 100vw, 768px"
             priority
           />
-          {/* Caption placeholder — add article.imageCaption field when ready */}
         </div>
       )}
 
       {/* ── Body copy ── */}
-      {/*
-        article.description is rendered here as body content.
-        Replace with article.body (a dedicated rich-text field) once the
-        body editor is wired up. For now the description doubles as body.
-
-        dangerouslySetInnerHTML is intentional for rich-text body content,
-        BUT only after sanitisation. In production, sanitise server-side
-        with `sanitize-html` before passing to the client:
-
-          import sanitizeHtml from "sanitize-html";
-          const safeBody = sanitizeHtml(article.description);
-      */}
       {article.description && (
         <div
           className="prose prose-lg prose-serif max-w-none

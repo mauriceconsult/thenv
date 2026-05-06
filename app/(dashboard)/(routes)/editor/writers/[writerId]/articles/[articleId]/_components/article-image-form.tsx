@@ -1,6 +1,5 @@
 "use client";
 
-import * as z from "zod";
 import axios from "axios";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -10,7 +9,6 @@ import { Article } from "@prisma/client";
 import toast from "react-hot-toast";
 import { ImageIcon, Upload, Pencil, X } from "lucide-react";
 import { FileUpload } from "@/components/file-upload";
-import { isEditor } from "@/lib/editor";
 import { cn } from "@/lib/utils";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -20,11 +18,6 @@ interface ArticleImageFormProps {
   writerId: string;
   articleId: string;
 }
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const formSchema = z.object({
-  imageUrl: z.string().min(1),
-});
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -40,14 +33,13 @@ export const ArticleImageForm = ({
   const [isDragging, setIsDragging] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
 
-  const canEdit = isEditor(userId);
+  const canEdit = !!userId;   // any signed-in user
   const hasImage = !!initialData.imageUrl;
-
+  
   // ── Handlers ──────────────────────────────────────────────────────────────
 
   const toggleEdit = useCallback(() => setIsEditing((c) => !c), []);
 
-  /** Called by FileUpload once the upload provider returns a URL */
   const onUploadComplete = async (url: string) => {
     try {
       await axios.patch(`/api/writers/${writerId}/articles/${articleId}`, {
@@ -61,7 +53,6 @@ export const ArticleImageForm = ({
     }
   };
 
-  /** Remove the current image entirely */
   const onRemove = async () => {
     if (!canEdit) return;
     try {
@@ -78,8 +69,6 @@ export const ArticleImageForm = ({
     }
   };
 
-  // ── Drag-over styling (visual only — actual drop is handled by FileUpload) ─
-
   const onDragEnter = useCallback(() => setIsDragging(true), []);
   const onDragLeave = useCallback(() => setIsDragging(false), []);
 
@@ -91,7 +80,6 @@ export const ArticleImageForm = ({
       {/* ── Panel header ── */}
       <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-border">
         <div className="flex items-center gap-2">
-          {/* Completion indicator */}
           <div
             className={cn(
               "w-2.5 h-2.5 border flex-shrink-0 flex items-center justify-center transition-colors",
@@ -117,7 +105,6 @@ export const ArticleImageForm = ({
           </span>
         </div>
 
-        {/* Action buttons — only shown to editors */}
         {canEdit && (
           <div className="flex items-center gap-2">
             {isEditing ? (
@@ -135,19 +122,11 @@ export const ArticleImageForm = ({
                   className="flex items-center gap-1.5 font-mono text-[9px] tracking-widest uppercase text-muted-foreground border border-border px-2.5 py-1 hover:border-foreground hover:text-foreground transition"
                 >
                   {hasImage ? (
-                    <>
-                      <Pencil className="w-3 h-3" />
-                      Replace
-                    </>
+                    <><Pencil className="w-3 h-3" />Replace</>
                   ) : (
-                    <>
-                      <Upload className="w-3 h-3" />
-                      Upload
-                    </>
+                    <><Upload className="w-3 h-3" />Upload</>
                   )}
                 </button>
-
-                {/* Remove button — only if image exists */}
                 {hasImage && (
                   <button
                     onClick={onRemove}
@@ -176,7 +155,6 @@ export const ArticleImageForm = ({
               src={initialData.imageUrl!}
               priority
             />
-            {/* Hover overlay with filename hint */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-3 gap-0.5 pointer-events-none">
               <span className="font-mono text-[8px] uppercase tracking-widest text-white/60">
                 Cover image
@@ -187,7 +165,6 @@ export const ArticleImageForm = ({
             </div>
           </div>
         ) : (
-          /* Empty state */
           <div className="aspect-video bg-muted/30 flex flex-col items-center justify-center gap-2">
             <ImageIcon className="w-7 h-7 text-muted-foreground/30" />
             <span className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/50">
@@ -200,24 +177,17 @@ export const ArticleImageForm = ({
       {/* ── Upload state ── */}
       {isEditing && (
         <div
-          className={cn(
-            "p-0 transition-colors",
-            isDragging && "bg-muted/20"
-          )}
+          className={cn("p-0 transition-colors", isDragging && "bg-muted/20")}
           onDragEnter={onDragEnter}
           onDragLeave={onDragLeave}
         >
-          <div
-            className={cn(
-              "m-3 border border-dashed transition-colors",
-              isDragging ? "border-foreground" : "border-border"
-            )}
-          >
+          <div className={cn(
+            "m-3 border border-dashed transition-colors",
+            isDragging ? "border-foreground" : "border-border"
+          )}>
             <FileUpload
               endpoint="topicImage"
-              onChange={(url) => {
-                if (url) onUploadComplete(url);
-              }}
+              onChange={(url) => { if (url) onUploadComplete(url); }}
             />
           </div>
         </div>
@@ -232,6 +202,7 @@ export const ArticleImageForm = ({
           16:9 · JPG PNG WebP · max 5 MB
         </span>
       </div>
+
     </div>
   );
 };

@@ -75,7 +75,7 @@ export const NavbarRoutes = () => {
 
         {isEditorPage ? (
           // Inside editor — show exit button
-          <Link href="/">
+          <Link href="/search">
             <Button size="sm" variant="ghost"
               className="font-mono text-[9px] tracking-widest uppercase">
               <LogOut className="h-3 w-3 mr-1.5" />
@@ -88,7 +88,7 @@ export const NavbarRoutes = () => {
             <Button size="sm" variant="ghost"
               className="font-mono text-[9px] tracking-widest uppercase">
               <PenLine className="h-3 w-3 mr-1.5" />
-              New post
+              Posts
             </Button>
           </Link>
         ) : null}
