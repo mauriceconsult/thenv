@@ -30,13 +30,16 @@ export const NavbarRoutes = () => {
 
   return (
     <div className="flex items-center justify-between w-full gap-x-4">
-
       {/* Search — shown on home and news/search pages */}
-      <div className={showSearch ? "flex-1 max-w-md hidden md:block" : "flex-1"}>
+      <div
+        className={showSearch ? "flex-1 max-w-md hidden md:block" : "flex-1"}
+      >
         {showSearch && (
-          <Suspense fallback={
-            <div className="h-9 bg-muted/40 animate-pulse rounded-none" />
-          }>
+          <Suspense
+            fallback={
+              <div className="h-9 bg-muted/40 animate-pulse rounded-none" />
+            }
+          >
             <SearchInput />
           </Suspense>
         )}
@@ -55,7 +58,9 @@ export const NavbarRoutes = () => {
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-mono tracking-widest uppercase text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
               >
                 {app.label}
-                {app.external && <ExternalLink className="h-2.5 w-2.5 opacity-40" />}
+                {app.external && (
+                  <ExternalLink className="h-2.5 w-2.5 opacity-40" />
+                )}
               </Link>
             ) : (
               <span
@@ -65,19 +70,21 @@ export const NavbarRoutes = () => {
               >
                 {app.label}
               </span>
-            )
+            ),
           )}
         </nav>
       )}
 
       {/* Right-hand actions */}
       <div className="flex items-center gap-x-2 ml-auto flex-shrink-0">
-
         {isEditorPage ? (
           // Inside editor — show exit button
           <Link href="/search">
-            <Button size="sm" variant="ghost"
-              className="font-mono text-[9px] tracking-widest uppercase">
+            <Button
+              size="sm"
+              variant="ghost"
+              className="font-mono text-[9px] tracking-widest uppercase"
+            >
               <LogOut className="h-3 w-3 mr-1.5" />
               Exit editor
             </Button>
@@ -85,15 +92,18 @@ export const NavbarRoutes = () => {
         ) : userId ? (
           // Any signed-in user — show write button
           <Link href="/editor/writers">
-            <Button size="sm" variant="ghost"
-              className="font-mono text-[9px] tracking-widest uppercase">
+            <Button
+              size="sm"
+              variant="ghost"
+              className="font-mono text-[9px] tracking-widest uppercase"
+            >
               <PenLine className="h-3 w-3 mr-1.5" />
               Posts
             </Button>
           </Link>
         ) : null}
 
-        {userId && <UserButton afterSwitchSessionUrl="/" />}
+        {userId && <UserButton />}
       </div>
     </div>
   );
