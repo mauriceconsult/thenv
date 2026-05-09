@@ -38,6 +38,7 @@ model Article {
   isPublished Boolean @default(false)
   writerId    String
   writer      Writer  @relation(fields: [writerId], references: [id], onDelete: Cascade)
+  bookmarks Bookmark[]
 
   mediaFormat  String?  @default("Text")
   mediaUrl     String?
@@ -60,5 +61,16 @@ model ArticleView {
   article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
   viewedAt  DateTime @default(now())
 
+  @@index([articleId])
+}
+model Bookmark {
+  id        String   @id @default(uuid())
+  userId    String
+  articleId String
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, articleId])
+  @@index([userId])
   @@index([articleId])
 }

@@ -79,7 +79,7 @@ export const NavbarRoutes = () => {
       <div className="flex items-center gap-x-2 ml-auto flex-shrink-0">
         {isEditorPage ? (
           // Inside editor — show exit button
-          <Link href="/search">
+          <Link href="/">
             <Button
               size="sm"
               variant="ghost"

@@ -5,6 +5,8 @@ import { incrementArticleView } from "@/actions/increment-article-view";
 import { redirect } from "next/navigation";
 import Image from "next/image";
 import { auth } from "@clerk/nextjs/server";
+import { db } from "@/lib/db";
+import { BookmarkButton } from "@/components/bookmark-button";
 
 // ─── HTML sanitisation ────────────────────────────────────────────────────────
 
@@ -33,12 +35,16 @@ const ArticleIdPage = async ({
     return redirect("/");
   }
 
-  // ── Fire view increment (non-blocking, non-fatal) ──────────────────────────
-  // Called after we confirm the article exists and is published.
-  // incrementArticleView swallows its own errors so it never crashes this page.
   await incrementArticleView(articleId);
 
-  // ── Render ─────────────────────────────────────────────────────────────────
+  // ── Check if signed-in user has bookmarked this article ───────────────────
+  // Guests get initialState=false — BookmarkButton handles localStorage itself.
+  const isBookmarked = userId
+    ? !!(await db.bookmark.findUnique({
+        where: { userId_articleId: { userId, articleId } },
+      }))
+    : false;
+
   const standfirst = article.description ? stripHtml(article.description) : null;
 
   return (
@@ -51,10 +57,19 @@ const ArticleIdPage = async ({
         </p>
       </div>
 
-      {/* ── Headline ── */}
-      <h1 className="font-serif text-3xl md:text-4xl font-black text-foreground leading-tight mb-4">
-        {article.title}
-      </h1>
+      {/* ── Headline + bookmark ── */}
+      <div className="flex items-start justify-between gap-4 mb-4">
+        <h1 className="font-serif text-3xl md:text-4xl font-black text-foreground leading-tight">
+          {article.title}
+        </h1>
+        <div className="flex-shrink-0 pt-1">
+          <BookmarkButton
+            articleId={articleId}
+            initialState={isBookmarked}
+            variant="pill"
+          />
+        </div>
+      </div>
 
       {/* ── Standfirst ── */}
       {standfirst && (

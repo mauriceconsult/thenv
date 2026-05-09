@@ -3,6 +3,7 @@ import {
   Sheet,
   SheetContent,
   SheetTitle,
+  SheetDescription,
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Sidebar } from "./sidebar";
@@ -16,6 +17,9 @@ export const MobileSidebar = () => {
         </SheetTitle>
       </SheetTrigger>
       <SheetContent side="left" className="p-0 bg-white">
+        <SheetDescription className="sr-only">
+          Site navigation
+        </SheetDescription>
         <Sidebar />
       </SheetContent>
     </Sheet>
