@@ -1,179 +1,135 @@
+// actions/get-analytics.ts
+
 import { db } from "@/lib/db";
 
-export async function getAnalytics(userId: string) {
-  const now = new Date();
-  const twelveMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 11, 1);
+export interface AnalyticsData {
+  totalWriters:          number;
+  publishedWriters:      number;
+  totalArticles:         number;
+  publishedArticles:     number;
 
-  // ── 1. Parallel queries ────────────────────────────────────────────────────
-  const [
-    writers,
-    totalArticles,
-    publishedArticles,
-    aiImageCount,
-    aiTextCount,
-    formatCounts,
-    articles,
-    totalViewsAgg,
-  ] = await Promise.all([
-    db.writer.findMany({
-      where: { userId },
-      select: {
-        id: true,
-        title: true,
-        isPublished: true,
-        category: { select: { name: true } },
-      },
-    }),
+  // Readership
+  totalViews:            number;
+  viewsLast30Days:       number;
+  viewsLast7Days:        number;
+  topArticles:           { title: string; viewCount: number }[];
 
-    db.article.count({
-      where: { writer: { userId } },
-    }),
-
-    db.article.count({
-      where: {
-        writer: { userId },
-        isPublished: true,
-      },
-    }),
-
-    db.article.count({
-      where: {
-        writer: { userId },
-        aiImageGenId: { not: null },
-      },
-    }),
-
-    db.article.count({
-      where: {
-        writer: { userId },
-        aiTextGenId: { not: null },
-      },
-    }),
-
-    db.article.groupBy({
-      by: ["mediaFormat"],
-      where: { writer: { userId } },
-      _count: { _all: true },
-    }),
-
-    // 🔥 ONLY last 12 months needed for charts
-    db.article.findMany({
-      where: {
-        writer: { userId },
-        OR: [
-          { updatedAt: { gte: twelveMonthsAgo } },
-          { isPublished: true }, // still needed for writer stats
-        ],
-      },
-      select: {
-        writerId: true,
-        isPublished: true,
-        updatedAt: true,
-        viewCount: true,
-      },
-    }),
-
-    db.article.aggregate({
-      where: { writer: { userId } },
-      _sum: { viewCount: true },
-    }),
-  ]);
-
-  // ── 2. Basic summaries ─────────────────────────────────────────────────────
-  const totalWriters = writers.length;
-  const publishedWriters = writers.filter((w) => w.isPublished).length;
-  const totalViews = totalViewsAgg._sum.viewCount ?? 0;
-
-  // ── 3. Format breakdown ────────────────────────────────────────────────────
-  const formatBreakdown = {
-    Text: 0,
-    Video: 0,
-    Audio: 0,
-    Gallery: 0,
-    Other: 0,
+  formatBreakdown: {
+    Text:    number;
+    Video:   number;
+    Audio:   number;
+    Gallery: number;
+    Other:   number;
   };
 
-  for (const row of formatCounts) {
-    const fmt = row.mediaFormat ?? "Text";
-    const count = row._count._all;
+  aiImageCount: number;
+  aiTextCount:  number;
 
+  publishedByMonth:  { name: string; total: number }[];
+  viewsByMonth:      { name: string; total: number }[];
+  articlesByWriter:  { name: string; total: number; published: number }[];
+  categoryBreakdown: { name: string; total: number }[];
+}
+
+export async function getAnalytics(userId: string): Promise<AnalyticsData> {
+  // ── 1. Writers + articles owned by this user ───────────────────────────────
+  const writers = await db.writer.findMany({
+    where: { userId },
+    include: {
+      articles: {
+        include: { views: true },
+      },
+      category: true,
+    },
+  });
+
+  const allArticles = writers.flatMap((w) => w.articles);
+  const allViews    = allArticles.flatMap((a) => a.views);
+
+  // ── 2. Summary counts ──────────────────────────────────────────────────────
+  const totalWriters      = writers.length;
+  const publishedWriters  = writers.filter((w) => w.isPublished).length;
+  const totalArticles     = allArticles.length;
+  const publishedArticles = allArticles.filter((a) => a.isPublished).length;
+
+  // ── 3. Readership ──────────────────────────────────────────────────────────
+  const totalViews   = allViews.length;
+
+  const now           = new Date();
+  const ago7          = new Date(now.getTime() - 7  * 24 * 60 * 60 * 1000);
+  const ago30         = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+  const viewsLast7Days  = allViews.filter((v) => v.viewedAt >= ago7).length;
+  const viewsLast30Days = allViews.filter((v) => v.viewedAt >= ago30).length;
+
+  // Top 5 most-read published articles
+  const topArticles = allArticles
+    .filter((a) => a.isPublished)
+    .map((a) => ({ title: a.title, viewCount: a.viewCount }))
+    .sort((a, b) => b.viewCount - a.viewCount)
+    .slice(0, 5);
+
+  // ── 4. Media format breakdown ──────────────────────────────────────────────
+  const formatBreakdown = { Text: 0, Video: 0, Audio: 0, Gallery: 0, Other: 0 };
+  for (const article of allArticles) {
+    const fmt = article.mediaFormat ?? "Text";
     if (fmt in formatBreakdown) {
-      formatBreakdown[fmt as keyof typeof formatBreakdown] = count;
+      formatBreakdown[fmt as keyof typeof formatBreakdown]++;
     } else {
-      formatBreakdown.Other += count;
+      formatBreakdown.Other++;
     }
   }
 
-  // ── 4. Month buckets (O(1) map) ────────────────────────────────────────────
-  const monthMap = new Map<string, number>();
+  // ── 5. AI usage ────────────────────────────────────────────────────────────
+  const aiImageCount = allArticles.filter((a) => !!a.aiImageGenId).length;
+  const aiTextCount  = allArticles.filter((a) => !!a.aiTextGenId).length;
 
+  // ── 6. Published articles + views by month (last 12) ──────────────────────
   const months = Array.from({ length: 12 }, (_, i) => {
     const d = new Date(now.getFullYear(), now.getMonth() - (11 - i), 1);
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    monthMap.set(key, 0);
-
     return {
-      key,
-      name: d.toLocaleDateString("en-GB", {
-        month: "short",
-        year: "2-digit",
-      }),
+      key:   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
+      name:  d.toLocaleDateString("en-GB", { month: "short", year: "2-digit" }),
+      total: 0,
+      views: 0,
     };
   });
 
-  // ── 5. Writer aggregation (single pass) ────────────────────────────────────
-  const writerMap = new Map<
-    string,
-    { name: string; total: number; published: number; views: number }
-  >();
+  const twelveMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 11, 1);
 
-  for (const w of writers) {
-    writerMap.set(w.id, {
-      name: w.title.length > 28 ? w.title.slice(0, 26) + "…" : w.title,
-      total: 0,
-      published: 0,
-      views: 0,
-    });
+  for (const article of allArticles) {
+    if (!article.isPublished || article.updatedAt < twelveMonthsAgo) continue;
+    const key = `${article.updatedAt.getFullYear()}-${String(article.updatedAt.getMonth() + 1).padStart(2, "0")}`;
+    const bucket = months.find((m) => m.key === key);
+    if (bucket) bucket.total++;
   }
 
-  for (const a of articles) {
-    // Writer stats
-    const entry = writerMap.get(a.writerId);
-    if (entry) {
-      entry.total++;
-      if (a.isPublished) entry.published++;
-      entry.views += a.viewCount ?? 0;
-    }
-
-    // Monthly stats
-    if (a.isPublished && a.updatedAt >= twelveMonthsAgo) {
-      const key = `${a.updatedAt.getFullYear()}-${String(
-        a.updatedAt.getMonth() + 1,
-      ).padStart(2, "0")}`;
-
-      if (monthMap.has(key)) {
-        monthMap.set(key, monthMap.get(key)! + 1);
-      }
-    }
+  for (const view of allViews) {
+    if (view.viewedAt < twelveMonthsAgo) continue;
+    const key = `${view.viewedAt.getFullYear()}-${String(view.viewedAt.getMonth() + 1).padStart(2, "0")}`;
+    const bucket = months.find((m) => m.key === key);
+    if (bucket) bucket.views++;
   }
 
-  const publishedByMonth = months.map((m) => ({
-    name: m.name,
-    total: monthMap.get(m.key) ?? 0,
-  }));
+  const publishedByMonth = months.map(({ name, total }) => ({ name, total }));
+  const viewsByMonth     = months.map(({ name, views }) => ({ name, total: views }));
 
-  const articlesByWriter = Array.from(writerMap.values())
+  // ── 7. Articles per writer ─────────────────────────────────────────────────
+  const articlesByWriter = writers
+    .map((w) => ({
+      name:      w.title.length > 28 ? w.title.slice(0, 26) + "…" : w.title,
+      total:     w.articles.length,
+      published: w.articles.filter((a) => a.isPublished).length,
+    }))
     .sort((a, b) => b.total - a.total)
     .slice(0, 8);
 
-  // ── 6. Category breakdown ──────────────────────────────────────────────────
+  // ── 8. Category distribution ───────────────────────────────────────────────
   const categoryMap = new Map<string, number>();
-
-  for (const w of writers) {
-    const name = w.category?.name ?? "Uncategorised";
-    categoryMap.set(name, (categoryMap.get(name) ?? 0) + 1);
+  for (const writer of writers) {
+    const catName = writer.category?.name ?? "Uncategorised";
+    categoryMap.set(catName, (categoryMap.get(catName) ?? 0) + 1);
   }
-
   const categoryBreakdown = Array.from(categoryMap.entries())
     .map(([name, total]) => ({ name, total }))
     .sort((a, b) => b.total - a.total);
@@ -184,10 +140,14 @@ export async function getAnalytics(userId: string) {
     totalArticles,
     publishedArticles,
     totalViews,
+    viewsLast7Days,
+    viewsLast30Days,
+    topArticles,
     formatBreakdown,
     aiImageCount,
     aiTextCount,
     publishedByMonth,
+    viewsByMonth,
     articlesByWriter,
     categoryBreakdown,
   };

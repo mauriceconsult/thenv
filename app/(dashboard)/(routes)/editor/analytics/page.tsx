@@ -1,5 +1,4 @@
 // app/(dashboard)/(routes)/editor/analytics/page.tsx
-// Scoped to the signed-in user — each user sees only their own stats.
 
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
@@ -29,26 +28,28 @@ export default async function AnalyticsPage() {
     totalArticles,
     publishedArticles,
     totalViews,
+    viewsLast7Days,
+    viewsLast30Days,
+    topArticles,
     formatBreakdown,
     aiImageCount,
     aiTextCount,
     publishedByMonth,
+    viewsByMonth,
     articlesByWriter,
     categoryBreakdown,
   } = analytics;
 
-  // Derive publish rate for display
-  const publishRate = totalArticles > 0
-    ? Math.round((publishedArticles / totalArticles) * 100)
-    : 0;
+  const publishRate =
+    totalArticles > 0
+      ? Math.round((publishedArticles / totalArticles) * 100)
+      : 0;
 
-  // Format breakdown as sorted array for the chart
   const formatData = Object.entries(formatBreakdown)
     .map(([name, total]) => ({ name, total }))
     .filter((d) => d.total > 0)
     .sort((a, b) => b.total - a.total);
 
-  // Check if there's any data at all
   const isEmpty = totalWriters === 0 && totalArticles === 0;
 
   return (
@@ -75,12 +76,12 @@ export default async function AnalyticsPage() {
         </div>
       ) : (
         <>
-          {/* ── Summary cards ── */}
+          {/* ── Content summary ── */}
           <div>
             <p className="font-mono text-[8px] tracking-[0.2em] uppercase text-muted-foreground mb-3">
-              Overview
+              Content
             </p>
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-px bg-border">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border">
               <DataCard
                 label="Total beats"
                 value={totalWriters}
@@ -92,16 +93,11 @@ export default async function AnalyticsPage() {
                 sub={`${publishedArticles} published`}
               />
               <DataCard
-                label="Article views"
-                value={totalViews}
-                sub="total readership"
-                accent
-              />
-              <DataCard
                 label="Publish rate"
                 value={publishRate}
                 format="percent"
                 sub="of all articles"
+                accent
               />
               <DataCard
                 label="AI assisted"
@@ -111,14 +107,92 @@ export default async function AnalyticsPage() {
             </div>
           </div>
 
-          {/* ── Main chart: published over time ── */}
+          {/* ── Readership summary ── */}
+          <div>
+            <p className="font-mono text-[8px] tracking-[0.2em] uppercase text-muted-foreground mb-3">
+              Readership
+            </p>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-px bg-border">
+              <DataCard
+                label="Total views"
+                value={totalViews}
+                sub="all time"
+                accent
+              />
+              <DataCard
+                label="Views · 30 days"
+                value={viewsLast30Days}
+                sub="last 30 days"
+              />
+              <DataCard
+                label="Views · 7 days"
+                value={viewsLast7Days}
+                sub="last 7 days"
+              />
+            </div>
+          </div>
+
+          {/* ── Views over time chart ── */}
+          {totalViews > 0 && (
+            <div className="border border-border bg-background">
+              <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
+                <p className="font-mono text-[9px] tracking-[0.2em] uppercase text-foreground">
+                  Article views — last 12 months
+                </p>
+                <p className="font-mono text-[9px] text-muted-foreground">
+                  {totalViews.toLocaleString()} total
+                </p>
+              </div>
+              <div className="p-5">
+                <TimeChart data={viewsByMonth} />
+              </div>
+            </div>
+          )}
+
+          {/* ── Top articles by views ── */}
+          {topArticles.length > 0 && (
+            <div className="border border-border bg-background">
+              <div className="px-5 py-3.5 border-b border-border">
+                <p className="font-mono text-[9px] tracking-[0.2em] uppercase text-foreground">
+                  Most read articles
+                </p>
+              </div>
+              <div className="divide-y divide-border">
+                {topArticles.map(({ title, viewCount }, i) => (
+                  <div
+                    key={title}
+                    className="flex items-center justify-between px-5 py-3"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="font-mono text-[9px] text-muted-foreground/50 w-4 flex-shrink-0">
+                        {i + 1}
+                      </span>
+                      <span className="text-sm text-foreground truncate">
+                        {title}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5 flex-shrink-0 ml-4">
+                      <span className="font-serif text-sm font-bold text-foreground">
+                        {viewCount.toLocaleString()}
+                      </span>
+                      <span className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
+                        views
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* ── Articles published over time ── */}
           <div className="border border-border bg-background">
             <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
               <p className="font-mono text-[9px] tracking-[0.2em] uppercase text-foreground">
                 Articles published — last 12 months
               </p>
               <p className="font-mono text-[9px] text-muted-foreground">
-                {publishedArticles} articles · {totalViews} views
+                {publishedArticles} total
               </p>
             </div>
             <div className="p-5">
@@ -126,9 +200,8 @@ export default async function AnalyticsPage() {
             </div>
           </div>
 
-          {/* ── Two-column lower section ── */}
+          {/* ── Format breakdown + articles per beat ── */}
           <div className="grid md:grid-cols-2 gap-px bg-border">
-            {/* Media format breakdown */}
             <div className="bg-background border border-border p-5">
               <p className="font-mono text-[9px] tracking-[0.2em] uppercase text-foreground mb-5">
                 Media format breakdown
@@ -141,8 +214,6 @@ export default async function AnalyticsPage() {
                 </p>
               )}
             </div>
-
-            {/* Articles per beat */}
             <div className="bg-background border border-border p-5">
               <div className="flex items-center justify-between mb-5">
                 <p className="font-mono text-[9px] tracking-[0.2em] uppercase text-foreground">
@@ -184,7 +255,7 @@ export default async function AnalyticsPage() {
             </div>
           )}
 
-          {/* ── AI usage detail ── */}
+          {/* ── AI usage ── */}
           {aiImageCount + aiTextCount > 0 && (
             <div className="border border-border bg-background">
               <div className="px-5 py-3.5 border-b border-border">
