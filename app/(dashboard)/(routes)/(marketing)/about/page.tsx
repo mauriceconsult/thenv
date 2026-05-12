@@ -23,7 +23,7 @@ const VALUES = [
   { title: "Integrity", body: "We operate with transparency and hold ourselves accountable to our clients, partners, and the communities we serve." },
   { title: "Innovation", body: "We challenge conventional approaches to build agile solutions that add value and are fit for the global context." },
   { title: "Impact", body: "Every engagement is measured by tangible outcomes: growth, efficiency, revenue, and capability left behind." },
-  { title: "Collaboration", body: "We work alongside our clients as partners, not vendors — sharing risk, knowledge, and commitment to results." },
+  { title: "Collaboration", body: "We work alongside our clients as partners, sharing risk, knowledge, and commitment to results." },
 ];
 
 export default function AboutPage() {
@@ -35,7 +35,7 @@ export default function AboutPage() {
           About us
         </p>
         <h1 className="text-4xl md:text-5xl font-bold leading-tight tracking-tight mb-6 max-w-2xl">
-          Create, learn, trade, and grow.
+          Create, learn, buy & sell, and grow.
         </h1>
         <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed">
           Maxnovate Consultancy Company Limited is a strategy, technology, and
@@ -131,7 +131,7 @@ export default function AboutPage() {
           </div>
           <div className="flex items-center gap-2 text-muted-foreground">
             <Calendar className="h-4 w-4" />
-            Incorporated 2025
+            Incorporated 2026
           </div>
         </div>
       </section>

@@ -11,10 +11,25 @@ import { Suspense } from "react";
 // ─── Platform switcher ────────────────────────────────────────────────────────
 
 const PLATFORM_APPS = [
-  { label: "Maxnovate",  href: "/",                            external: false, available: true },
-  { label: "InstaSkul",  href: "https://instaskul.com",        external: true,  available: true },
-  { label: "Studio AI",  href: "https://studio.maxnovate.com", external: true,  available: true },
-  { label: "Vendly",     href: "https://vendly.com",           external: true,  available: true },
+  { label: "Maxnovate", href: "/", external: false, available: true },
+  {
+    label: "InstaSkul",
+    href: "https://instaskul.com",
+    external: true,
+    available: true,
+  },
+  {
+    label: "Studio AI",
+    href: "https://studio.maxnovate.com",
+    external: true,
+    available: true,
+  },
+  {
+    label: "Vendly",
+    href: "https://vendly.maxnovate.com",
+    external: true,
+    available: true,
+  },
 ] as const;
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -24,9 +39,10 @@ export const NavbarRoutes = () => {
   const pathname = usePathname();
 
   const isEditorPage = pathname.startsWith("/editor");
-  const isNewsPage   = pathname.startsWith("/news") || pathname.startsWith("/search");
-  const isHomePage   = pathname === "/";
-  const showSearch   = isNewsPage || isHomePage;
+  const isNewsPage =
+    pathname.startsWith("/news") || pathname.startsWith("/search");
+  const isHomePage = pathname === "/";
+  const showSearch = isNewsPage || isHomePage;
 
   return (
     <div className="flex items-center justify-between w-full gap-x-4">

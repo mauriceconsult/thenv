@@ -1,11 +1,6 @@
-// app/(marketing)/contact/page.tsx
-// Wired version — uses the submitContact server action + useFormState.
-// Replaces the previous simulated-delay version.
-
 "use client";
 
 import { useActionState, useRef, useEffect } from "react";
-// import { submitContact, type ContactFormState } from "@/actions/contact";
 import { ArrowRight, Mail, Phone, Building2, Send, CheckCircle2, AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { ContactFormState, submitContact } from "../../actions/contact";
@@ -13,7 +8,7 @@ import { ContactFormState, submitContact } from "../../actions/contact";
 const PLATFORMS = [
   { label: "InstaSkul", href: "https://instaskul.com",        tag: "EdTech"    },
   { label: "Studio AI", href: "https://studio.maxnovate.com", tag: "AI"        },
-  { label: "Vendly",    href: "https://vendly.com",           tag: "Commerce"  },
+  { label: "Vendly",    href: "https://vendly.maxnovate.com", tag: "Commerce"  },
 ];
 
 const ENQUIRY_TYPES = [
@@ -207,14 +202,14 @@ export default function ContactPage() {
                   <Mail className="h-4 w-4 text-muted-foreground flex-shrink-0" />
                   <a href="mailto:support@instaskul.com"
                     className="text-muted-foreground hover:text-primary transition-colors">
-                    info@maxnovate.com
+                    Email us
                   </a>
                 </li>
                 <li className="flex items-center gap-3 text-sm">
                   <Phone className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                  <a href="tel:+256000000000"
+                  <a href="tel:+256780199237"
                     className="text-muted-foreground hover:text-primary transition-colors">
-                    +256 [number]
+                    Call us
                   </a>
                 </li>
               </ul>

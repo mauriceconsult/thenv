@@ -40,7 +40,7 @@ const platformRoutes = [
   { icon: Building2,     label: "Maxnovate",  href: "/",                            external: false, available: true },
   { icon: GraduationCap, label: "InstaSkul",  href: "https://instaskul.com",        external: true,  available: true },
   { icon: Sparkles,      label: "Studio AI",  href: "https://studio.maxnovate.com", external: true,  available: true },
-  { icon: ShoppingBag,   label: "Vendly",     href: "https://vendly.com",           external: true,  available: true },
+  { icon: ShoppingBag,   label: "Vendly",     href: "https://vendly.maxnovate.com", external: true,  available: true },
 ];
 
 export const SidebarRoutes = () => {

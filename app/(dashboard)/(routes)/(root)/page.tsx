@@ -27,7 +27,7 @@ const PLATFORMS = [
     label: "Vendly",
     tagline: "E-commerce",
     description: "Smart commerce infrastructure for entrepreneurs.",
-    href: "https://vendly.com",
+    href: "https://vendly.maxnovate.com",
     icon: ShoppingBag,
     available: true,
   },

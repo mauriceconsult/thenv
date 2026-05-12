@@ -1,12 +1,27 @@
-// next.config.ts
-// Turbopack (default in Next.js 16) has an open bug with @uploadthing packages.
-// We use --webpack for builds via package.json scripts until uploadthing ships a fix.
-// See: https://github.com/pingdotgg/uploadthing/issues/1242
-
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // No turbopack config needed — webpack handles the build
+  images: {
+    remotePatterns: [
+      {
+        // UploadThing CDN — current hostname
+        protocol: "https",
+        hostname: "uq8itzqjce.ufs.sh",
+      },
+      {
+        // UploadThing CDN — legacy hostname (keep for existing images)
+        protocol: "https",
+        hostname: "utfs.io",
+      },
+      {
+        // UploadThing CDN — wildcard covers all UploadThing app subdomains
+        protocol: "https",
+        hostname: "*.ufs.sh",
+      },
+    ],
+  },
+  // webpack for build/dev — uploadthing/Turbopack compatibility bug
+  // Remove --webpack flags from package.json scripts when upstream fixes ship
 };
 
 export default nextConfig;
