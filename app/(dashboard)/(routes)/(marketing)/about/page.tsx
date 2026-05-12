@@ -7,13 +7,13 @@ import Link from "next/link";
 const TEAM = [
   {
     initials: "FD",
-    name: "Maurice Maina",
+    name: "Maurice Maina - M.A. Arts, B.A. Ed., Dip. IT",
     title: "Founder & Executive Director",
     bio: "Leads Maxnovate's strategic direction, client relationships, and platform investments. Brings deep expertise in business, education, and technology.",
   },
   {
     initials: "CS",
-    name: "Lucky Deus",
+    name: "Lucky Deus - B.A. Law, LLM",
     title: "Company Secretary",
     bio: "Responsible for corporate governance, statutory compliance, and maintaining Maxnovate's legal and regulatory standing.",
   },
@@ -35,7 +35,7 @@ export default function AboutPage() {
           About us
         </p>
         <h1 className="text-4xl md:text-5xl font-bold leading-tight tracking-tight mb-6 max-w-2xl">
-          Create, learn, buy & sell, and grow.
+          Innovate, learn, share, buy, sell, and grow.
         </h1>
         <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed">
           Maxnovate Consultancy Company Limited is a strategy, technology, and
