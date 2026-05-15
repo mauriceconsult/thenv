@@ -35,7 +35,7 @@ const NewsPage = async () => {
           <Link href="/editor/writers/create">
             <Button size="sm" variant="outline" className="gap-2 font-mono text-xs">
               <PenLine className="h-3.5 w-3.5" />
-              Start writing
+              Start blogging
             </Button>
           </Link>
         </div>
