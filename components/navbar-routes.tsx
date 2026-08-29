@@ -25,6 +25,12 @@ const PLATFORM_APPS = [
     available: true,
   },
   {
+    label: "Maxintel",
+    href: "https://maxintel.maxnovate.com",
+    external: true,
+    available: true,
+  },
+  {
     label: "Vendly",
     href: "https://vendly.maxnovate.com",
     external: true,

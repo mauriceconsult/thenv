@@ -3,7 +3,7 @@
 // Auth is only enforced on /editor/* routes via middleware or layout.
 
 import Link from "next/link";
-import { ArrowRight, BookOpen, GraduationCap, ShoppingBag, Sparkles, Briefcase, BarChart2, Globe } from "lucide-react";
+import { ArrowRight, BookOpen, BrainCircuit, GraduationCap, ShoppingBag, Sparkles, Briefcase, BarChart2, Globe } from "lucide-react";
 
 // ─── Platform suite ────────────────────────────────────────────────────────────
 const PLATFORMS = [
@@ -21,6 +21,14 @@ const PLATFORMS = [
     description: "AI-powered tools for content creation, research, and business automation.",
     href: "https://studio.maxnovate.com",
     icon: Sparkles,
+    available: true,
+  },
+  {
+    label: "Maxintel LLM",
+    tagline: "LLM",
+    description: "Our large language model — conversational intelligence, reasoning, and assistants built for African business context.",
+    href: "https://maxintel.maxnovate.com",
+    icon: BrainCircuit,
     available: true,
   },
   {

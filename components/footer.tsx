@@ -23,7 +23,8 @@ interface FooterProps {
 const PLATFORM = [
   { label: "InstaSkul",  href: "https://instaskul.com",        external: true  },
   { label: "Studio AI",  href: "https://studio.maxnovate.com", external: true  },
-  { label: "Vendly",     href: "https://vendly.com",           external: true  },
+  { label: "Maxintel",   href: "https://maxintel.maxnovate.com", external: true },
+  { label: "Vendly",     href: "https://vendly.maxnovate.com", external: true  },
   { label: "The Editorial", href: "/news",                     external: false },
 ];
 

@@ -77,7 +77,7 @@ const PLATFORMS = [
     label: "Vendly",
     category: "E-commerce",
     blurb: "Commerce infrastructure built for African sellers — inventory, payments, and storefronts in one place.",
-    href: "https://vendly.com",
+    href: "https://vendly.maxnovate.com",
   },
 ];
 
