@@ -9,7 +9,7 @@ const PLATFORMS = [
   { label: "InstaSkul", href: "https://instaskul.com",        tag: "EdTech"    },
   { label: "Studio AI", href: "https://studio.maxnovate.com", tag: "AI"        },
   { label: "Vendly", href: "https://vendly.maxnovate.com", tag: "Commerce" },
-  { label: "Maxintel LLM", href: "https://maxintel.maxnovate.com", tag: "LLM" },
+  // { label: "Maxintel LLM", href: "https://maxintel.maxnovate.com", tag: "LLM" },
 ];
 
 const ENQUIRY_TYPES = [
