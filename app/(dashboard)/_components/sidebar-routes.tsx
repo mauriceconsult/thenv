@@ -41,6 +41,7 @@ const platformRoutes = [
   { icon: GraduationCap, label: "InstaSkul",  href: "https://instaskul.com",        external: true,  available: true },
   { icon: Sparkles,      label: "Max AI Studio",  href: "https://studio.maxnovate.com", external: true,  available: true },
   { icon: ShoppingBag, label: "Vendly", href: "https://vendly.maxnovate.com", external: true, available: true },
+  
   // {icon: Briefcase, label: "Maxintel LLM", href: "https://maxintel.maxnovate.com", external: true, available: true },
 ];
 

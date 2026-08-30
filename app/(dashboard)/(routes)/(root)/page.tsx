@@ -14,15 +14,17 @@ const PLATFORMS = [
   {
     label: "InstaSkul",
     tagline: "EdTech platform",
-    description: "Courses, certifications, and learning management for professionals and institutions.",
+    description:
+      "Courses, certifications, and learning management for professionals and institutions.",
     href: "https://instaskul.com",
     icon: GraduationCap,
     available: true,
   },
   {
-    label: "Studio AI",
+    label: "Max AI Studio",
     tagline: "AI workspace",
-    description: "AI-powered tools for content creation, research, and business automation.",
+    description:
+      "AI-powered tools for content creation, research, and business automation.",
     href: "https://studio.maxnovate.com",
     icon: Sparkles,
     available: true,
@@ -30,7 +32,7 @@ const PLATFORMS = [
   // {
   //   label: "Maxintel LLM",
   //   tagline: "LLM",
-  //   description: "Our large language model — conversational intelligence, reasoning, and assistants built for African business context.",
+  //   description: "AI intelligence platform — conversational AI, reasoning, and assistants built for African business contexts.",
   //   href: "https://maxintel.maxnovate.com",
   //   icon: BrainCircuit,
   //   available: true,
@@ -46,7 +48,8 @@ const PLATFORMS = [
   {
     label: "The Editorial",
     tagline: "News & Insights",
-    description: "Business news, analysis, and thought leadership from your favorite freelance creators.",
+    description:
+      "Business news, analysis, and thought leadership from your favorite freelance creators.",
     href: "/news",
     icon: BookOpen,
     available: true,
