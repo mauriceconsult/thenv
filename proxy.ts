@@ -13,6 +13,8 @@ const isPublicRoute = createRouteMatcher([
   "/contact",
   "/api/uploadthing", // UploadThing needs to be public (webhook + client validation)
   "/api/webhook(.*)", // Any payment/external webhooks
+  "/api/daraja/process", // Protected by the Daraja worker secret
+  "/daraja(.*)", // Daraja routes authenticate requests individually
 ]);
 
 const isEditorRoute = createRouteMatcher(["/editor(.*)"]);
