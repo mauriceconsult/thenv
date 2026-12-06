@@ -1,10 +1,11 @@
 import { db } from "@/lib/db";
 import { auth } from "@clerk/nextjs/server";
+import { publishWriter } from "@/lib/writer-publication";
 import { NextResponse } from "next/server";
 
 export async function PATCH(
   req: Request,
-  { params }: { params: Promise<{ writerId: string }> }
+  { params }: { params: Promise<{ writerId: string }> },
 ) {
   try {
     const { userId } = await auth();
@@ -15,16 +16,16 @@ export async function PATCH(
       where: {
         id: (await params).writerId,
         userId,
-        },
-        include: {
-          articles: true,
-      }  
+      },
+      include: {
+        articles: true,
+      },
     });
     if (!writer) {
       return new NextResponse("Not found", { status: 404 });
     }
     const hasPublishedArticle = writer.articles.some(
-      (article) => article.isPublished
+      (article) => article.isPublished,
     );
     if (
       !writer.title ||
@@ -35,15 +36,7 @@ export async function PATCH(
     ) {
       return new NextResponse("Missing required fields", { status: 401 });
     }
-    const publishedTopic = await db.writer.update({
-      where: {
-        id: (await params).writerId,
-        userId,
-      },
-      data: {
-        isPublished: true,
-      },
-    });
+    const publishedTopic = await publishWriter((await params).writerId);
     return NextResponse.json(publishedTopic);
   } catch (error) {
     console.log("[TOPIC_ID_PUBLISH]", error);

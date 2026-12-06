@@ -1,10 +1,11 @@
 import { db } from "@/lib/db";
 import { auth } from "@clerk/nextjs/server";
+import { publishArticle } from "@/lib/writer-publication";
 import { NextResponse } from "next/server";
 
 export async function PATCH(
   req: Request,
-  { params }: { params: Promise<{ writerId: string; articleId: string }> }
+  { params }: { params: Promise<{ writerId: string; articleId: string }> },
 ) {
   try {
     const { userId } = await auth();
@@ -25,23 +26,14 @@ export async function PATCH(
         id: (await params).articleId,
         writerId: (await params).writerId,
       },
-    }); 
-    if (
-      !article ||      
-      !article.title ||
-      !article.description
-    ) {
+    });
+    if (!article || !article.title || !article.description) {
       return new NextResponse("Missing required fields", { status: 400 });
     }
-    const publishedChapter = await db.article.update({
-      where: {
-        id: (await params).articleId,
-        writerId: (await params).writerId,
-      },
-      data: {
-        isPublished: true,
-      },
-    });
+    const publishedChapter = await publishArticle(
+      (await params).writerId,
+      (await params).articleId,
+    );
     return NextResponse.json(publishedChapter);
   } catch (error) {
     console.log("[ARTICLE_PUBLISH]", error);

@@ -1,10 +1,12 @@
 import { db } from "@/lib/db";
 import { auth } from "@clerk/nextjs/server";
+import { articleUpdateSchema } from "@/lib/blog-validation";
+import { deleteArticle } from "@/lib/writer-publication";
 import { NextResponse } from "next/server";
 
 export async function DELETE(
   req: Request,
-  { params }: { params: Promise<{ writerId: string; articleId: string }> }
+  { params }: { params: Promise<{ writerId: string; articleId: string }> },
 ) {
   try {
     const { userId } = await auth();
@@ -20,36 +22,19 @@ export async function DELETE(
     if (!writerOwner) {
       return new NextResponse("Unauthorized", { status: 401 });
     }
-    // const article = await db.article.findUnique({
-    //   where: {
-    //     id: (await params).writerId,
-    //     writerId: (await params).writerId,
-    //   },
-    // });
-    // if (!article) {
-    //   return new NextResponse("Not found", { status: 404 });
-    // }
-    const deletedArticle = await db.article.delete({
+    const article = await db.article.findUnique({
       where: {
         id: (await params).articleId,
-      },
-    });
-    const publishedArticlesInTopic = await db.article.findMany({
-      where: {
         writerId: (await params).writerId,
-        isPublished: true,
       },
     });
-    if (!publishedArticlesInTopic.length) {
-      await db.writer.update({
-        where: {
-          id: (await params).writerId,
-        },
-        data: {
-          isPublished: false,
-        },
-      });
+    if (!article) {
+      return new NextResponse("Not found", { status: 404 });
     }
+    const deletedArticle = await deleteArticle(
+      (await params).writerId,
+      (await params).articleId,
+    );
     return NextResponse.json(deletedArticle);
   } catch (error) {
     console.log("[ARTICLE_ID_DELETE]", error);
@@ -59,14 +44,19 @@ export async function DELETE(
 
 export async function PATCH(
   req: Request,
-  { params }: { params: Promise<{ writerId: string; articleId: string }> }
+  { params }: { params: Promise<{ writerId: string; articleId: string }> },
 ) {
   try {
     const { userId } = await auth();
-    const { ...values } = await req.json();
     if (!userId) {
       return new NextResponse("Unauthorized", { status: 401 });
     }
+    const body = await req.json();
+    const parsedBody = articleUpdateSchema.safeParse(body);
+    if (!parsedBody.success) {
+      return new NextResponse("Invalid request body", { status: 400 });
+    }
+
     const writerOwner = await db.writer.findUnique({
       where: {
         id: (await params).writerId,
@@ -81,9 +71,7 @@ export async function PATCH(
         id: (await params).articleId,
         writerId: (await params).writerId,
       },
-      data: {
-        ...values,
-      },
+      data: parsedBody.data,
     });
 
     return NextResponse.json(article);

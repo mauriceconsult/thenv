@@ -1,10 +1,11 @@
 import { db } from "@/lib/db";
 import { auth } from "@clerk/nextjs/server";
+import { unpublishWriter } from "@/lib/writer-publication";
 import { NextResponse } from "next/server";
 
 export async function PATCH(
   req: Request,
-  { params }: { params: Promise<{ writerId: string }> }
+  { params }: { params: Promise<{ writerId: string }> },
 ) {
   try {
     const { userId } = await auth();
@@ -20,15 +21,7 @@ export async function PATCH(
     if (!writer) {
       return new NextResponse("Not found", { status: 404 });
     }
-    const unpublishedTopic = await db.writer.update({
-      where: {
-        id: (await params).writerId,
-        userId,
-      },
-      data: {
-        isPublished: false,
-      },
-    });
+    const unpublishedTopic = await unpublishWriter((await params).writerId);
     return NextResponse.json(unpublishedTopic);
   } catch (error) {
     console.log("[TOPIC_ID_UNPUBLISH]", error);
