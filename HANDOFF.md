@@ -1,0 +1,71 @@
+# Billing owner rewrite recovery handoff
+
+This is an incomplete recovery, not a working implementation. The source
+checkout at `D:\maxnovate` was left unchanged. This branch is based on
+`master` at `7f5eb2b7c2c81efd73146650522ea2b0d679412d`.
+
+## Surviving untracked files
+
+All nine files below contained no NUL bytes and were copied with their paths.
+Each copy was verified for absence of NUL bytes, identical size and SHA-256:
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `app/api/maxintel/chat/access/route.ts` | 2936 | `8ff5f16de88828e2b0e823e4bb588e55f23f403137b26686231c5d4fc2d0dd24` |
+| `app/api/maxintel/chat/route.ts` | 1649 | `bb052940af87463e1cf2e38c98e8c3e71f5901b8e6e17e63c5bce8bc7b16578a` |
+| `app/chat/page.tsx` | 149 | `0b417848f5b238c56f7f04b784d8b2b0abdc21af8eeb0b3a916636630051b8d5` |
+| `components/maxintel-chat/chat-input.tsx` | 2425 | `a5841222d02ea82214ecb93910e2f4fed186a7a126bc0d8f3f3740919abd91cf` |
+| `components/maxintel-chat/chat.tsx` | 21201 | `2a0b30a0a75b8ebe40788775fb7dc1e21fe36df5aa35a3884b96c6ae668415fc` |
+| `components/maxintel-chat/index.ts` | 161 | `7d8b5159a943d20aeb175119ca4239e029ff6a593154b3f40a34e2126505049d` |
+| `components/maxintel-chat/message-list.tsx` | 3770 | `32fb74d7b4419a72fac03a303e4d6a4084378230fc4664553ac44a8611ba7d79` |
+| `docs/manager-identity-contract.md` | 9324 | `a3cbbef93aca2f7e404b1834fdcef90f140dddc187376316528a573b33f369bb` |
+| `lib/maxintel-return-path.ts` | 631 | `67a05ff6128f5d93fdafffbc23adde037f39effdf387324bbff3efc1c5c5a3f0` |
+
+## All-NUL untracked files not copied
+
+Each file below consisted entirely of NUL bytes:
+
+| File | Bytes |
+| --- | ---: |
+| `app/(dashboard)/(routes)/org/billing/page.tsx` | 4134 |
+| `app/api/org-billing/owner/route.ts` | 4107 |
+| `app/api/webhooks/clerk/route.ts` | 1456 |
+| `components/maxintel-chat/access-prompt.tsx` | 5767 |
+| `components/maxintel-chat/types.ts` | 822 |
+| `components/org-billing/owner-transfer-form.tsx` | 2773 |
+| `lib/maxintel-chat-request.ts` | 2124 |
+| `lib/maxintel-server.ts` | 1052 |
+| `lib/org-billing/access.ts` | 1519 |
+| `lib/org-billing/clerk.ts` | 1300 |
+| `lib/org-billing/manager-user-resolver.ts` | 755 |
+| `lib/org-billing/owners.ts` | 4529 |
+
+## Known missing dependencies
+
+- Both copied `app/api/maxintel/chat` routes import the lost
+  `lib/maxintel-server.ts`.
+- `components/maxintel-chat/chat-input.tsx` and `message-list.tsx` import types
+  from the lost `components/maxintel-chat/types.ts`.
+- `components/maxintel-chat/chat.tsx` imports both lost
+  `components/maxintel-chat/access-prompt.tsx` and `types.ts`; its calls to
+  the two chat routes also depend on the missing server helper.
+- `components/maxintel-chat/index.ts` directly exports the missing types and
+  re-exports `chat.tsx`; `app/chat/page.tsx` depends on `chat.tsx` and
+  therefore inherits its missing dependencies.
+- No direct dependency on an all-NUL file was identified in the copied
+  `docs/manager-identity-contract.md` or `lib/maxintel-return-path.ts`.
+
+The original checkout also had tracked modifications that were not copied:
+
+```text
+ README.md         |   16 +
+ package-lock.json | 1597 +++++++++++++++++++++++++++++++++++++++++++++++++++--
+ package.json      |    2 +
+ 3 files changed, 1554 insertions(+), 61 deletions(-)
+```
+
+The original `package.json` adds `react-markdown` at `^10.1.0` and
+`remark-gfm` at `^4.0.1`. The copied `message-list.tsx` imports both. Neither
+the manifest change nor `package-lock.json` was copied; decide whether to add
+the packages and regenerate the lockfile. Recover or reconstruct the missing
+files and validate the application before using this WIP.
