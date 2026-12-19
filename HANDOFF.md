@@ -69,3 +69,26 @@ The original `package.json` adds `react-markdown` at `^10.1.0` and
 the manifest change nor `package-lock.json` was copied; decide whether to add
 the packages and regenerate the lockfile. Recover or reconstruct the missing
 files and validate the application before using this WIP.
+
+## TypeScript baseline
+
+On the recovery branch, `tsc --noEmit --incremental false --pretty false`
+exited with code 2 and reported the following 14 diagnostics. The missing
+Markdown packages are pending the separately approved dependency step.
+
+```text
+app/api/maxintel/chat/access/route.ts(5,8): error TS2307: Cannot find module '@/lib/maxintel-server' or its corresponding type declarations.
+app/api/maxintel/chat/route.ts(5,8): error TS2307: Cannot find module '@/lib/maxintel-server' or its corresponding type declarations.
+components/maxintel-chat/chat-input.tsx(4,32): error TS2307: Cannot find module './types' or its corresponding type declarations.
+components/maxintel-chat/chat.tsx(6,30): error TS2307: Cannot find module './access-prompt' or its corresponding type declarations.
+components/maxintel-chat/chat.tsx(15,8): error TS2307: Cannot find module './types' or its corresponding type declarations.
+components/maxintel-chat/chat.tsx(338,50): error TS7006: Parameter 'message' implicitly has an 'any' type.
+components/maxintel-chat/chat.tsx(347,48): error TS7006: Parameter 'message' implicitly has an 'any' type.
+components/maxintel-chat/chat.tsx(357,50): error TS7006: Parameter 'message' implicitly has an 'any' type.
+components/maxintel-chat/chat.tsx(369,50): error TS7006: Parameter 'message' implicitly has an 'any' type.
+components/maxintel-chat/chat.tsx(402,44): error TS7006: Parameter 'message' implicitly has an 'any' type.
+components/maxintel-chat/index.ts(8,8): error TS2307: Cannot find module './types' or its corresponding type declarations.
+components/maxintel-chat/message-list.tsx(3,27): error TS2307: Cannot find module 'react-markdown' or its corresponding type declarations.
+components/maxintel-chat/message-list.tsx(4,23): error TS2307: Cannot find module 'remark-gfm' or its corresponding type declarations.
+components/maxintel-chat/message-list.tsx(6,45): error TS2307: Cannot find module './types' or its corresponding type declarations.
+```
