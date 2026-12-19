@@ -72,12 +72,13 @@ files and validate the application before using this WIP.
 
 ## Interim chat guard and owner trust boundary
 
-Until owner-based chat is implemented, both chat handlers return `503` with
-code `manager_unavailable`, without calling Maxintel or obtaining a Clerk
-token. The existing proxy redirects signed-out requests before the handlers
-run. Per-route signed-out `401` behavior and tests are deferred to the routes
-and proxy step. Remove the guard and its test in the same commit that adds
-the owner-based flow.
+Both chat handlers return 503 with code manager_unavailable when CHAT_ENABLED
+is not enabled, without calling Maxintel or obtaining a Clerk token. The
+handlers and proxy return 401 for signed-out chat API requests, and only the
+chat page was added to the public-route matcher. The current chat UI still
+sends the old body shape and must be
+updated in the UI step. Keep CHAT_ENABLED off until the complete flow is
+ready and the user approves enabling it.
 
 The documented Maxintel `POST /platform/chat` product contract uses a
 server-only product secret and an `x-manager-user-id` for the billing owner.
@@ -101,8 +102,8 @@ secret-authenticated route requiring a user identity remains a stop condition.
 The access layer checks current caller and owner organization membership,
 the stored owner, and its matching active Clerk-to-Manager mapping. There is
 no owner billing preflight: the product chat call is the billing check.
-The current access layer still has a mock preflight; remove it in the route
-rewrite before using the flow.
+The access endpoint checks local eligibility only and reports that billing
+has not been checked.
 Manager data is user-scoped; a positive balance alone does not establish the
 cost of a chat. Keep production chat guarded by default with CHAT_ENABLED off
 until Maxintel recognizes maxnovate and the user approves enabling it.

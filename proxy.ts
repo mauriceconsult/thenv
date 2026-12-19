@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 
 const isPublicRoute = createRouteMatcher([
   "/",
+  "/chat",
   "/search(.*)",
   "/sign-in(.*)",
   "/sign-up(.*)",
@@ -27,6 +28,12 @@ export default clerkMiddleware(async (auth, req) => {
 
   // Unauthenticated users hitting protected routes → sign-in
   if (!isPublicRoute(req) && !userId) {
+    if (req.nextUrl.pathname === "/api/maxintel/chat" || req.nextUrl.pathname === "/api/maxintel/chat/access") {
+      return NextResponse.json(
+        { error: "Authentication required", code: "signed_out" },
+        { status: 401, headers: { "Cache-Control": "no-store" } },
+      );
+    }
     const signInUrl = new URL("/sign-in", req.url);
     signInUrl.searchParams.set("redirect_url", req.url);
     return NextResponse.redirect(signInUrl);
