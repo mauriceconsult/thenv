@@ -70,6 +70,14 @@ the manifest change nor `package-lock.json` was copied; decide whether to add
 the packages and regenerate the lockfile. Recover or reconstruct the missing
 files and validate the application before using this WIP.
 
+## Organization billing migration
+
+The SQL in `prisma/migrations/20261219120000_org_billing_owner/migration.sql`
+was written by hand because `prisma migrate dev --create-only` requires a
+database. The Prisma schema validates, and the SQL statements match an
+offline schema-to-schema Prisma diff. The migration has not been applied or
+validated against a database or its migration history.
+
 ## TypeScript baseline
 
 On the recovery branch, `tsc --noEmit --incremental false --pretty false`

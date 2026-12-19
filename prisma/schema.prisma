@@ -133,3 +133,43 @@ model DarajaWebhookDelivery {
 
   @@index([status, nextAttemptAt])
 }
+
+model OrgBillingOwner {
+  id                        String   @id @default(uuid())
+  clerkOrgId                String   @unique
+  billingOwnerClerkUserId   String?
+  billingOwnerManagerUserId String?
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+
+  @@index([billingOwnerClerkUserId])
+}
+
+model ClerkManagerUserMapping {
+  id            String   @id @default(uuid())
+  clerkUserId   String   @unique
+  managerUserId String   @unique
+  email         String
+  needsReview   Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model OrgBillingAudit {
+  id                String   @id @default(uuid())
+  clerkOrgId        String
+  action            String
+  actorClerkUserId  String?
+  targetClerkUserId String?
+  managerUserId     String?
+  reason            String?
+  createdAt         DateTime @default(now())
+
+  @@index([clerkOrgId, createdAt])
+}
+
+model ClerkWebhookEvent {
+  eventId     String   @id
+  eventType   String
+  processedAt DateTime @default(now())
+}
