@@ -70,6 +70,22 @@ the manifest change nor `package-lock.json` was copied; decide whether to add
 the packages and regenerate the lockfile. Recover or reconstruct the missing
 files and validate the application before using this WIP.
 
+## Interim chat guard and owner trust boundary
+
+Until owner-based chat is implemented, both chat handlers return `503` with
+code `manager_unavailable`, without calling Maxintel or obtaining a Clerk
+token. The existing proxy redirects signed-out requests before the handlers
+run. Per-route signed-out `401` behavior and tests are deferred to the routes
+and proxy step. Remove the guard and its test in the same commit that adds
+the owner-based flow.
+
+The documented Maxintel `POST /platform/chat` product contract uses a
+server-only product secret and an `x-manager-user-id` for the billing owner.
+The UUID must come only from the stored owner and mapping tables, never from
+the request body, headers, query, or Clerk token. The caller is not the
+billing identity, and the secret must never be logged. A Maxnovate
+secret-authenticated route requiring a user identity remains a stop condition.
+
 ## Organization billing migration
 
 The SQL in `prisma/migrations/20261219120000_org_billing_owner/migration.sql`
