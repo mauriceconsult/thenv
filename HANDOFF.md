@@ -141,6 +141,13 @@ database. The Prisma schema validates, and the SQL statements match an
 offline schema-to-schema Prisma diff. The migration has not been applied or
 validated against a database or its migration history.
 
+## Mapping audit migration
+
+The additive MaxintelMappingAudit migration was written by hand and has not
+been applied or validated against a database. Its separate down script is
+manual-only and would delete audit history. Decide whether Clerk webhook
+mapping changes should also write MaxintelMappingAudit records.
+
 ## TypeScript baseline
 
 On the recovery branch, `tsc --noEmit --incremental false --pretty false`
