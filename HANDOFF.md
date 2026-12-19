@@ -96,6 +96,17 @@ secret-authenticated route requiring a user identity remains a stop condition.
 - Platform authentication is per-route; leave Clerk OAuth routes unchanged.
 - Write files with LF line endings and check CR and NUL after each write.
 
+## Access layer status
+
+The access layer checks current caller and owner organization membership,
+the stored owner, and its matching active Clerk-to-Manager mapping before
+consulting a typed Maxintel billing interface. Tests use fixtures only; this
+interface is not evidence that a product-mode billing preflight endpoint
+exists. The documented Manager data is user-scoped, and a positive balance
+does not establish the cost of a chat. A real adapter and the upstream
+insufficient-credit status/body still need a verified contract. The existing
+chat routes remain guarded until the owner-based flow is implemented.
+
 ## Organization billing migration
 
 The SQL in `prisma/migrations/20261219120000_org_billing_owner/migration.sql`
