@@ -34,3 +34,17 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Chat configuration
+
+- `MAXINTEL_API_URL`
+- `MAXINTEL_PRODUCT_ID`
+- `MAXINTEL_PRODUCT_SECRET`
+- `MAXINTEL_ACCOUNT_LINK_URL`
+- `MAXINTEL_BILLING_URL`
+- `CHAT_ENABLED` (defaults off)
+- `CLERK_WEBHOOK_SIGNING_SECRET`
+
+The product secret and webhook signing secret are server-only, must not use
+the `NEXT_PUBLIC_` prefix, and must never be logged. Maxintel must
+register maxnovate before product chat is enabled.
