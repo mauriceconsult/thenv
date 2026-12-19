@@ -7,8 +7,9 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "next lint",
-    "test": "vitest run",
-    "postinstall": "prisma generate"
+    "test": "vitest run && npm run test:cr",
+    "postinstall": "prisma generate",
+    "test:cr": "node -e \"const cp=require('node:child_process'),path=require('node:path');const binary=new Set('.avif .bmp .eot .gif .ico .jpeg .jpg .otf .pdf .png .ttf .wasm .webp .woff .woff2'.split(' ')),allowlist=new Set(),bad=[];const entries=cp.execFileSync('git',['ls-files','--stage','-z'],{encoding:'utf8',maxBuffer:10485760}).split('\\0').filter(Boolean);for(const entry of entries){const tab=entry.indexOf('\\t'),[mode,hash,stage]=entry.slice(0,tab).split(' '),file=entry.slice(tab+1);if(stage!=='0')throw new Error('Unmerged index entry: '+file);if((mode!=='100644'&&mode!=='100755')||binary.has(path.extname(file).toLowerCase())||allowlist.has(file))continue;const data=cp.execFileSync('git',['cat-file','blob',hash],{maxBuffer:33554432});if(!data.subarray(0,8000).includes(0)&&data.includes(13))bad.push(file)}if(bad.length){console.error('Index files containing CR:\\n'+bad.join('\\n'));process.exitCode=1}else console.log('PASS: tracked text blobs contain no CR bytes')\""
   },
   "dependencies": {
     "@clerk/nextjs": "^6.11.3",
