@@ -99,13 +99,31 @@ secret-authenticated route requiring a user identity remains a stop condition.
 ## Access layer status
 
 The access layer checks current caller and owner organization membership,
-the stored owner, and its matching active Clerk-to-Manager mapping before
-consulting a typed Maxintel billing interface. Tests use fixtures only; this
-interface is not evidence that a product-mode billing preflight endpoint
-exists. The documented Manager data is user-scoped, and a positive balance
-does not establish the cost of a chat. A real adapter and the upstream
-insufficient-credit status/body still need a verified contract. The existing
-chat routes remain guarded until the owner-based flow is implemented.
+the stored owner, and its matching active Clerk-to-Manager mapping. There is
+no owner billing preflight: the product chat call is the billing check.
+The current access layer still has a mock preflight; remove it in the route
+rewrite before using the flow.
+Manager data is user-scoped; a positive balance alone does not establish the
+cost of a chat. Keep production chat guarded by default with CHAT_ENABLED off
+until Maxintel recognizes maxnovate and the user approves enabling it.
+
+## Required Maxintel changes
+
+- Register maxnovate as a product with its own server-only secret. Test that
+  each product secret works only for its intended product.
+- Accept x-manager-user-id as the billing owner only on secret-authenticated
+  product calls, never on Clerk-session calls. Do not reuse another product.
+- Keep and document the product-chat billing signals: HTTP 402 with code and
+  reason billing_required for no subscription, and HTTP 402 with code and
+  reason insufficient_credit for insufficient credit. The former maps to
+  Maxnovate's no_subscription state.
+- Optionally provide a secret-only billing-state route; the approved chat
+  flow does not depend on it.
+
+## Environment example follow-up
+
+Decide separately whether to add !.env.example to .gitignore so a chat
+configuration example can be tracked. No ignore rule was changed here.
 
 ## Organization billing migration
 
