@@ -108,6 +108,13 @@ Manager data is user-scoped; a positive balance alone does not establish the
 cost of a chat. Keep production chat guarded by default with CHAT_ENABLED off
 until Maxintel recognizes maxnovate and the user approves enabling it.
 
+## Owner assignment
+
+An organization admin may assign or transfer billing ownership only to
+themselves; separate consent is not required. The API requires a reviewed
+Clerk-to-Manager mapping and writes owner and audit changes in one
+serializable transaction. Owner reads are restricted to organization admins.
+
 ## Required Maxintel changes
 
 - Register maxnovate as a product with its own server-only secret. Test that
