@@ -92,3 +92,21 @@ components/maxintel-chat/message-list.tsx(3,27): error TS2307: Cannot find modul
 components/maxintel-chat/message-list.tsx(4,23): error TS2307: Cannot find module 'remark-gfm' or its corresponding type declarations.
 components/maxintel-chat/message-list.tsx(6,45): error TS2307: Cannot find module './types' or its corresponding type declarations.
 ```
+
+## Dependency vulnerability follow-up
+
+On December 19, `npm audit` reported 51 vulnerabilities: 3 low,
+16 moderate, 26 high, and 6 critical. The critical packages were:
+
+| Package | Production dependency graph | Direct dependency |
+| --- | --- | --- |
+| `cross-spawn` | Yes | No |
+| `lodash` | Yes | No |
+| `next` | Yes | Yes |
+| `proxy-addr` | Yes | No |
+| `tinypool` | No | No |
+| `vitest` | No | Yes |
+
+Production status is based on `npm audit --omit=dev`, not proof that a
+particular vulnerability is exploitable at runtime. Review and remediate
+these separately; no `npm audit fix` was run.
