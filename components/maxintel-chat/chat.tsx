@@ -6,6 +6,7 @@ import { MessageSquarePlus, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { AccessPrompt } from "./access-prompt";
 import { ChatInput } from "./chat-input";
 import { MessageList } from "./message-list";
+import { stateFromCode } from "./prompt";
 import type {
   ChatAccessState,
   ChatActions,
@@ -16,9 +17,8 @@ import type {
 
 type ChatProps = {
   theme?: ChatTheme;
+  actions: ChatActions;
 };
-
-const emptyActions: ChatActions = { identityLink: null, billing: null };
 const historyKey = (userId: string) => `maxintel-chat-history:${userId}`;
 const newId = () => crypto.randomUUID();
 
@@ -54,21 +54,6 @@ function parseHistory(value: string | null): ChatConversation[] {
         : message,
     ),
   }));
-}
-
-function stateFromCode(code: unknown): ChatAccessState {
-  switch (code) {
-    case "signed_out":
-      return "signed_out";
-    case "not_linked":
-      return "not_linked";
-    case "billing_required":
-      return "billing_required";
-    case "insufficient_credit":
-      return "insufficient_credit";
-    default:
-      return "manager_unavailable";
-  }
 }
 
 async function readSse(
@@ -120,10 +105,9 @@ async function readSse(
   }
 }
 
-export function MaxintelChat({ theme = "dark" }: ChatProps) {
-  const { userId, isLoaded } = useAuth();
+export function MaxintelChat({ theme = "dark", actions }: ChatProps) {
+  const { userId, orgId, orgRole, isLoaded } = useAuth();
   const [access, setAccess] = useState<ChatAccessState>("loading");
-  const [actions, setActions] = useState<ChatActions>(emptyActions);
   const [conversations, setConversations] = useState<ChatConversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [input, setInput] = useState("");
@@ -147,7 +131,6 @@ export function MaxintelChat({ theme = "dark" }: ChatProps) {
       setActiveId(null);
       setHistoryOwner(null);
       setAccess("signed_out");
-      setActions(emptyActions);
       return;
     }
 
@@ -175,19 +158,6 @@ export function MaxintelChat({ theme = "dark" }: ChatProps) {
           setAccess("manager_unavailable");
           return;
         }
-        if ("actions" in body && typeof body.actions === "object" && body.actions) {
-          setActions({
-            identityLink:
-              "identityLink" in body.actions &&
-              typeof body.actions.identityLink === "string"
-                ? body.actions.identityLink
-                : null,
-            billing:
-              "billing" in body.actions && typeof body.actions.billing === "string"
-                ? body.actions.billing
-                : null,
-          });
-        }
         if (response.ok) {
           setAccess("ready");
         } else {
@@ -206,7 +176,7 @@ export function MaxintelChat({ theme = "dark" }: ChatProps) {
       cancelled = true;
       abortRef.current?.abort();
     };
-  }, [isLoaded, userId]);
+  }, [isLoaded, userId, orgId]);
 
   useEffect(() => {
     if (!userId || historyOwner !== userId) return;
@@ -233,19 +203,6 @@ export function MaxintelChat({ theme = "dark" }: ChatProps) {
       if (typeof body !== "object" || body === null) {
         setAccess("manager_unavailable");
         return;
-      }
-      if ("actions" in body && typeof body.actions === "object" && body.actions) {
-        setActions({
-          identityLink:
-            "identityLink" in body.actions &&
-            typeof body.actions.identityLink === "string"
-              ? body.actions.identityLink
-              : null,
-          billing:
-            "billing" in body.actions && typeof body.actions.billing === "string"
-              ? body.actions.billing
-              : null,
-        });
       }
       setAccess(
         response.ok
@@ -533,6 +490,7 @@ export function MaxintelChat({ theme = "dark" }: ChatProps) {
                 state={visibleAccess}
                 actions={actions}
                 theme={theme}
+                isAdmin={orgRole === "org:admin"}
                 onRetry={() => void refreshAccess()}
               />
             </div>

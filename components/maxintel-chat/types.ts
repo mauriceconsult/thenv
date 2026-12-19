@@ -4,6 +4,8 @@ export type ChatAccessState =
   | "loading"
   | "ready"
   | "signed_out"
+  | "no_organization"
+  | "not_member"
   | "not_linked"
   | "billing_required"
   | "no_owner"
