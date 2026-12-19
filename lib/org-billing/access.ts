@@ -1,18 +1,15 @@
 import { db } from "../db";
 import { getCurrentOrganizationMember, getOrganizationMembership } from "./clerk";
 import { resolveManagerUserId } from "./manager-user-resolver";
-import type { MaxintelContract } from "./maxintel-contract";
 
-type AccessDenied = {
+export type AccessDenied = {
   status:
     | "signed_out"
     | "no_organization"
     | "not_member"
     | "no_owner"
     | "owner_not_member"
-    | "owner_not_found"
-    | "no_subscription"
-    | "insufficient_credit";
+    | "owner_not_found";
 };
 
 export type OwnerChatAccess = {
@@ -23,9 +20,7 @@ export type OwnerChatAccess = {
   ownerManagerUserId: string;
 };
 
-export async function getOwnerChatAccess(
-  maxintel: MaxintelContract,
-): Promise<OwnerChatAccess | AccessDenied> {
+export async function getOwnerChatAccess(): Promise<OwnerChatAccess | AccessDenied> {
   const caller = await getCurrentOrganizationMember();
   if (caller.status !== "member") return { status: caller.status };
 
@@ -44,34 +39,23 @@ export async function getOwnerChatAccess(
   if (!ownerManagerUserId || ownerManagerUserId !== owner.billingOwnerManagerUserId) {
     return { status: "owner_not_found" };
   }
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ownerManagerUserId)) {
+    throw new Error("Stored Manager user ID is not a UUID");
+  }
 
-  const billing = await maxintel.checkOwnerBilling(ownerManagerUserId);
-  if (billing.status === 200) {
-    return {
-      status: "ok",
-      clerkOrgId,
-      callerClerkUserId: clerkUserId,
-      ownerClerkUserId,
-      ownerManagerUserId,
-    };
-  }
-  if (billing.status === 404 && billing.body.code === "user_not_found") {
-    return { status: "owner_not_found" };
-  }
-  if (billing.status === 402 && billing.body.code === "billing_required") {
-    return { status: "no_subscription" };
-  }
-  if (billing.status === 402 && billing.body.code === "insufficient_credit") {
-    return { status: "insufficient_credit" };
-  }
-  throw new Error("Unexpected Maxintel billing response");
+  return {
+    status: "ok",
+    clerkOrgId,
+    callerClerkUserId: clerkUserId,
+    ownerClerkUserId,
+    ownerManagerUserId,
+  };
 }
 
 export async function runWithOwnerChatAccess<T>(
-  maxintel: MaxintelContract,
   startChat: (access: OwnerChatAccess) => Promise<T>,
 ): Promise<AccessDenied | { status: "ok"; result: T }> {
-  const access = await getOwnerChatAccess(maxintel);
+  const access = await getOwnerChatAccess();
   if (access.status !== "ok") return access;
   return { status: "ok", result: await startChat(access) };
 }

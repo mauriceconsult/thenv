@@ -1,3 +1,5 @@
+import type { MaxintelChatRequest } from "../maxintel-chat-request";
+
 export type MaxintelBillingResponse =
   | { status: 200 }
   | {
@@ -12,5 +14,5 @@ export type MaxintelBillingResponse =
     };
 
 export interface MaxintelContract {
-  checkOwnerBilling(managerUserId: string): Promise<MaxintelBillingResponse>;
+  sendChat(managerUserId: string, messages: MaxintelChatRequest["messages"], signal: AbortSignal): Promise<Response>;
 }
