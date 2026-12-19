@@ -46,22 +46,25 @@ export async function getOwnerChatAccess(
   }
 
   const billing = await maxintel.checkOwnerBilling(ownerManagerUserId);
-  switch (billing) {
-    case "ok":
-      return {
-        status: "ok",
-        clerkOrgId,
-        callerClerkUserId: clerkUserId,
-        ownerClerkUserId,
-        ownerManagerUserId,
-      };
-    case "owner_not_found":
-    case "no_subscription":
-    case "insufficient_credit":
-      return { status: billing };
-    default:
-      throw new Error("Unexpected Maxintel billing state");
+  if (billing.status === 200) {
+    return {
+      status: "ok",
+      clerkOrgId,
+      callerClerkUserId: clerkUserId,
+      ownerClerkUserId,
+      ownerManagerUserId,
+    };
   }
+  if (billing.status === 404 && billing.body.code === "user_not_found") {
+    return { status: "owner_not_found" };
+  }
+  if (billing.status === 402 && billing.body.code === "billing_required") {
+    return { status: "no_subscription" };
+  }
+  if (billing.status === 402 && billing.body.code === "insufficient_credit") {
+    return { status: "insufficient_credit" };
+  }
+  throw new Error("Unexpected Maxintel billing response");
 }
 
 export async function runWithOwnerChatAccess<T>(
