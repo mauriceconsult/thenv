@@ -113,7 +113,15 @@ until Maxintel recognizes maxnovate and the user approves enabling it.
 An organization admin may assign or transfer billing ownership only to
 themselves; separate consent is not required. The API requires a reviewed
 Clerk-to-Manager mapping and writes owner and audit changes in one
-serializable transaction. Owner reads are restricted to organization admins.
+serializable transaction. Verified current members can read a display-safe
+owner summary; assignment remains admin-only and self-only.
+
+## Owner transfer follow-up
+
+If the business needs admins to move billing ownership to another member,
+add a consent-based transfer flow: a proposal record, acceptance in the
+proposed owner's own session, expiry, cancellation, audit, and notification.
+Until then, an admin can assign only themselves.
 
 ## Required Maxintel changes
 

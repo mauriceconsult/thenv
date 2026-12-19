@@ -1,29 +1,26 @@
 import { db } from "../../../../lib/db";
 import { getCurrentOrganizationMember, type OrganizationMember } from "../../../../lib/org-billing/clerk";
 import { readMaxintelChatBody } from "../../../../lib/maxintel-chat-request";
+import { getOwnerBillingSummary } from "../../../../lib/org-billing/owner-summary";
 
 function failure(status: number, code: string, error: string): Response {
   return Response.json({ code, error }, { status, headers: { "Cache-Control": "no-store" } });
 }
 
-async function requireAdmin(): Promise<OrganizationMember | Response> {
+async function requireMember(): Promise<OrganizationMember | Response> {
   const caller = await getCurrentOrganizationMember();
   if (caller.status === "signed_out") return failure(401, "signed_out", "Authentication required");
   if (caller.status === "no_organization") return failure(403, "no_organization", "Select an organization");
   if (caller.status === "not_member") return failure(403, "not_member", "Organization membership required");
-  if (!caller.member.isAdmin) return failure(403, "forbidden", "Organization admin required");
   return caller.member;
 }
 
 export async function GET(): Promise<Response> {
   try {
-    const caller = await requireAdmin();
+    const caller = await requireMember();
     if (caller instanceof Response) return caller;
-    const owner = await db.orgBillingOwner.findUnique({
-      where: { clerkOrgId: caller.clerkOrgId },
-      select: { billingOwnerClerkUserId: true },
-    });
-    return Response.json({ ownerClerkUserId: owner?.billingOwnerClerkUserId ?? null }, {
+    const summary = await getOwnerBillingSummary(caller.clerkOrgId);
+    return Response.json(summary, {
       headers: { "Cache-Control": "no-store" },
     });
   } catch {
@@ -34,8 +31,9 @@ export async function GET(): Promise<Response> {
 
 export async function POST(request: Request): Promise<Response> {
   try {
-    const caller = await requireAdmin();
+    const caller = await requireMember();
     if (caller instanceof Response) return caller;
+    if (!caller.isAdmin) return failure(403, "forbidden", "Organization admin required");
     const contentType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
     if (contentType !== "application/json" || new URL(request.url).search) {
       return failure(400, "invalid_request", "An empty JSON object is required");

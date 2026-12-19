@@ -2,9 +2,12 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { GET, POST } from "../app/api/org-billing/owner/route";
 
 const deps = vi.hoisted(() => ({
-  caller: vi.fn(), transaction: vi.fn(), findOwner: vi.fn(), findMapping: vi.fn(), upsertOwner: vi.fn(), audit: vi.fn(),
+  caller: vi.fn(), ownerMembership: vi.fn(), resolve: vi.fn(), enabled: vi.fn(), config: vi.fn(),
+  transaction: vi.fn(), findOwner: vi.fn(), findMapping: vi.fn(), upsertOwner: vi.fn(), audit: vi.fn(),
 }));
-vi.mock("../lib/org-billing/clerk", () => ({ getCurrentOrganizationMember: deps.caller }));
+vi.mock("../lib/org-billing/clerk", () => ({ getCurrentOrganizationMember: deps.caller, getOrganizationMembership: deps.ownerMembership }));
+vi.mock("../lib/org-billing/manager-user-resolver", () => ({ resolveManagerUserId: deps.resolve }));
+vi.mock("../lib/maxintel-server", () => ({ chatEnabled: deps.enabled, assertMaxintelConfigured: deps.config }));
 vi.mock("../lib/db", () => ({
   db: { orgBillingOwner: { findUnique: deps.findOwner }, $transaction: deps.transaction },
 }));
@@ -27,6 +30,9 @@ beforeEach(() => {
   deps.caller.mockResolvedValue({ status: "member", member: caller });
   deps.findMapping.mockResolvedValue({ managerUserId: managerId, needsReview: false });
   deps.findOwner.mockResolvedValue(null);
+  deps.ownerMembership.mockResolvedValue({ displayName: "Owner Name" });
+  deps.resolve.mockResolvedValue(managerId);
+  deps.enabled.mockReturnValue(true);
   deps.transaction.mockImplementation(async (operation) => operation(tx));
   vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Unexpected external request"));
 });
@@ -39,7 +45,6 @@ test.each([
   [{ status: "signed_out" }, 401, "signed_out"],
   [{ status: "no_organization" }, 403, "no_organization"],
   [{ status: "not_member" }, 403, "not_member"],
-  [{ status: "member", member: { ...caller, role: "org:member", isAdmin: false } }, 403, "forbidden"],
 ])("denies unauthorized owner reads and writes", async (auth, status, code) => {
   deps.caller.mockResolvedValue(auth);
   for (const response of [await GET(), await POST(request())]) {
@@ -50,13 +55,43 @@ test.each([
   expect(deps.transaction).not.toHaveBeenCalled();
 });
 
-test("returns the active organization's owner without exposing a Manager UUID", async () => {
-  deps.findOwner.mockResolvedValue({ billingOwnerClerkUserId: "user_owner" });
+test("verified members can read only the safe owner summary", async () => {
+  deps.caller.mockResolvedValue({ status: "member", member: { ...caller, role: "org:member", isAdmin: false } });
+  deps.findOwner.mockResolvedValue({ billingOwnerClerkUserId: "user_owner", billingOwnerManagerUserId: managerId });
   const response = await GET();
-  expect(await response.json()).toEqual({ ownerClerkUserId: "user_owner" });
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  const body = await response.json();
+  expect(body).toEqual({ ownerName: "Owner Name", ownerIsMember: true, chatSetUp: true });
+  expect(JSON.stringify(body)).not.toContain(managerId);
+  expect(JSON.stringify(body)).not.toContain("@");
+  expect(JSON.stringify(body)).not.toContain("user_owner");
   expect(deps.findOwner).toHaveBeenCalledWith({
-    where: { clerkOrgId: "org_current" }, select: { billingOwnerClerkUserId: true },
+    where: { clerkOrgId: "org_current" }, select: { billingOwnerClerkUserId: true, billingOwnerManagerUserId: true },
   });
+  expect(deps.ownerMembership).toHaveBeenCalledWith("org_current", "user_owner");
+});
+
+test("non-admin members cannot assign an owner", async () => {
+  deps.caller.mockResolvedValue({ status: "member", member: { ...caller, role: "org:member", isAdmin: false } });
+  const response = await POST(request());
+  expect(response.status).toBe(403);
+  expect(await response.json()).toMatchObject({ code: "forbidden" });
+  expect(deps.transaction).not.toHaveBeenCalled();
+});
+
+test("reports a departed owner without disclosing their identity", async () => {
+  deps.findOwner.mockResolvedValue({ billingOwnerClerkUserId: "user_owner", billingOwnerManagerUserId: managerId });
+  deps.ownerMembership.mockResolvedValue(null);
+  expect(await (await GET()).json()).toEqual({ ownerName: null, ownerIsMember: false, chatSetUp: false });
+  expect(deps.resolve).not.toHaveBeenCalled();
+});
+
+test("does not report chat as set up when the production guard is off", async () => {
+  deps.findOwner.mockResolvedValue({ billingOwnerClerkUserId: "user_owner", billingOwnerManagerUserId: managerId });
+  deps.enabled.mockReturnValue(false);
+  expect(await (await GET()).json()).toEqual({ ownerName: "Owner Name", ownerIsMember: true, chatSetUp: false });
+  expect(deps.resolve).not.toHaveBeenCalled();
 });
 
 test("assigns the authenticated admin using the reviewed mapping and writes an audit in the transaction", async () => {

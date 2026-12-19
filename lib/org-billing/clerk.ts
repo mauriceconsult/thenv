@@ -5,6 +5,7 @@ export type OrganizationMember = {
   clerkUserId: string;
   role: string;
   isAdmin: boolean;
+  displayName?: string;
 };
 
 export type CurrentOrganizationMember =
@@ -38,11 +39,16 @@ export async function getOrganizationMembership(
     throw new Error("Unexpected Clerk organization membership response");
   }
 
+  const name = [membership.publicUserData.firstName, membership.publicUserData.lastName]
+    .filter((part): part is string => typeof part === "string" && part.trim().length > 0)
+    .map((part) => part.trim()).join(" ");
+  const displayName = /^[\p{L}\p{M} .'-]{1,100}$/u.test(name) ? name : undefined;
   return {
     clerkOrgId,
     clerkUserId,
     role: membership.role,
     isAdmin: membership.role === "org:admin",
+    ...(displayName ? { displayName } : {}),
   };
 }
 

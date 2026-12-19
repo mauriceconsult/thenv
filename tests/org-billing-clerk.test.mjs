@@ -127,3 +127,15 @@ test("rejects empty Clerk IDs without querying", async () => {
   );
   expect(clerk.clerkClient).not.toHaveBeenCalled();
 });
+
+test.each([
+  ["Ada", "Lovelace", "Ada Lovelace"],
+  ["someone@example.test", "", undefined],
+  ["aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "", undefined],
+])("only exposes display-safe member names", async (firstName, lastName, expected) => {
+  clerk.getOrganizationMembershipList.mockResolvedValue({ data: [{
+    organization: { id: "org_current" }, publicUserData: { userId: "user_owner", firstName, lastName }, role: "org:member",
+  }] });
+  const member = await getOrganizationMembership("org_current", "user_owner");
+  expect(member.displayName).toBe(expected);
+});
