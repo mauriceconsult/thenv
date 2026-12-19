@@ -126,12 +126,15 @@ test("does not write or audit an unchanged assignment", async () => {
   expect(deps.audit).not.toHaveBeenCalled();
 });
 
-test.each([null, { managerUserId: managerId, needsReview: true }])(
-  "rejects missing or unreviewed mappings", async (mapping) => {
+test.each([
+  [null, "owner_not_found"],
+  [{ managerUserId: managerId, needsReview: true }, "mapping_needs_review"],
+])(
+  "distinguishes missing from unreviewed mappings", async (mapping, code) => {
     deps.findMapping.mockResolvedValue(mapping);
     const response = await POST(request());
     expect(response.status).toBe(409);
-    expect(await response.json()).toMatchObject({ code: "owner_not_found" });
+    expect(await response.json()).toMatchObject({ code });
     expect(deps.upsertOwner).not.toHaveBeenCalled();
     expect(deps.audit).not.toHaveBeenCalled();
   },

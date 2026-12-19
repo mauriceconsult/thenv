@@ -55,7 +55,8 @@ export async function POST(request: Request): Promise<Response> {
         where: { clerkUserId: caller.clerkUserId },
         select: { managerUserId: true, needsReview: true },
       });
-      if (!mapping || mapping.needsReview) return { status: "owner_not_found" as const };
+      if (!mapping) return { status: "owner_not_found" as const };
+      if (mapping.needsReview) return { status: "mapping_needs_review" as const };
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(mapping.managerUserId)) {
         throw new Error("Stored Manager user ID is not a UUID");
       }
@@ -76,7 +77,8 @@ export async function POST(request: Request): Promise<Response> {
       });
       return { status: "ok" as const, changed: true };
     }, { isolationLevel: "Serializable" });
-    if (result.status === "owner_not_found") return failure(409, "owner_not_found", "A reviewed Manager mapping is required");
+    if (result.status === "owner_not_found") return failure(409, "owner_not_found", "A Maxintel account link is required");
+    if (result.status === "mapping_needs_review") return failure(409, "mapping_needs_review", "The Maxintel account link needs review");
     return Response.json({ ownerClerkUserId: caller.clerkUserId, changed: result.changed }, {
       headers: { "Cache-Control": "no-store" },
     });

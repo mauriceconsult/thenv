@@ -4,6 +4,22 @@ This is an incomplete recovery, not a working implementation. The source
 checkout at `D:\maxnovate` was left unchanged. This branch is based on
 `master` at `7f5eb2b7c2c81efd73146650522ea2b0d679412d`.
 
+## Current recovery status
+
+The access prompts, verified-member billing summary, admin self-assignment,
+and messages-only chat UI are implemented. The full configured suite passed
+128 tests and TypeScript passed without diagnostics. The live integration
+test is not included in the test script and was not run. No live Manager,
+Maxintel, or payment behavior was verified. CHAT_ENABLED remains off by
+default; do not enable it without the documented prerequisites and approval.
+
+Outstanding cross-repository work includes Manager read-only lookup, external
+ID and no-restore upsert; studio owner-on-payment wiring; Maxintel product
+registration and product-only trusted owner header; and a reviewed mapping
+import for real users. The other follow-ups below remain open. The original
+identity contract contains historical descriptions of Maxnovate's old Clerk
+proxy; the owner-based product flow in this handoff supersedes those details.
+
 ## Surviving untracked files
 
 All nine files below contained no NUL bytes and were copied with their paths.
@@ -75,10 +91,10 @@ files and validate the application before using this WIP.
 Both chat handlers return 503 with code manager_unavailable when CHAT_ENABLED
 is not enabled, without calling Maxintel or obtaining a Clerk token. The
 handlers and proxy return 401 for signed-out chat API requests, and only the
-chat page was added to the public-route matcher. The current chat UI still
-sends the old body shape and must be
-updated in the UI step. Keep CHAT_ENABLED off until the complete flow is
-ready and the user approves enabling it.
+chat page was added to the public-route matcher. The chat UI sends only the
+validated messages array, capped to 20 messages and 4,000 characters.
+Keep CHAT_ENABLED off until the complete flow is ready and the user approves
+enabling it.
 
 The documented Maxintel `POST /platform/chat` product contract uses a
 server-only product secret and an `x-manager-user-id` for the billing owner.
@@ -148,6 +164,8 @@ was written by hand because `prisma migrate dev --create-only` requires a
 database. The Prisma schema validates, and the SQL statements match an
 offline schema-to-schema Prisma diff. The migration has not been applied or
 validated against a database or its migration history.
+No rollback script was produced for this migration; plan and validate a
+separate rollback before deployment.
 
 ## Mapping audit migration
 

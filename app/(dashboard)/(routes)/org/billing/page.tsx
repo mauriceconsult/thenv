@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { getCurrentOrganizationMember } from "@/lib/org-billing/clerk";
 import { getOwnerBillingSummary } from "@/lib/org-billing/owner-summary";
+import { getMaxintelActionUrls } from "@/lib/maxintel-action-urls";
+import { OwnerTransferForm } from "@/components/org-billing/owner-transfer-form";
 
 export default async function OrganizationBillingPage() {
   const caller = await getCurrentOrganizationMember();
@@ -16,7 +18,7 @@ export default async function OrganizationBillingPage() {
       <p>Owner is a current member: {summary.ownerIsMember ? "Yes" : "No"}</p>
       <p>Chat setup: {summary.chatSetUp ? "Ready" : "Not ready"}</p>
       <p className="text-sm text-slate-600">Subscription and credit are checked when a chat request is sent.</p>
-      {caller.member.isAdmin && <p>Admins may assign themselves as billing owner.</p>}
+      {caller.member.isAdmin && <OwnerTransferForm accountLink={getMaxintelActionUrls().identityLink} />}
     </div>
   );
 }

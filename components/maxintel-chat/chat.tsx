@@ -7,6 +7,7 @@ import { AccessPrompt } from "./access-prompt";
 import { ChatInput } from "./chat-input";
 import { MessageList } from "./message-list";
 import { stateFromCode } from "./prompt";
+import { createChatMessages } from "./request";
 import type {
   ChatAccessState,
   ChatActions,
@@ -111,6 +112,7 @@ export function MaxintelChat({ theme = "dark", actions }: ChatProps) {
   const [conversations, setConversations] = useState<ChatConversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [input, setInput] = useState("");
+  const [inputError, setInputError] = useState<string | null>(null);
   const [historyOwner, setHistoryOwner] = useState<string | null>(null);
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [isStreaming, setIsStreaming] = useState(false);
@@ -233,7 +235,6 @@ export function MaxintelChat({ theme = "dark", actions }: ChatProps) {
   const streamReply = useCallback(
     async (
       conversationId: string,
-      messageId: string,
       history: ChatMessage[],
       assistantId: string,
     ) => {
@@ -250,17 +251,12 @@ export function MaxintelChat({ theme = "dark", actions }: ChatProps) {
       }));
 
       try {
+        const messages = createChatMessages(history);
+        if (!messages) throw new Error("The message cannot be sent within the chat limits.");
         const response = await fetch("/api/maxintel/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            conversationId,
-            messageId,
-            messages: history
-              .filter((message) => message.status !== "streaming")
-              .slice(-40)
-              .map(({ role, content }) => ({ role, content })),
-          }),
+          body: JSON.stringify({ messages }),
           signal: controller.signal,
         });
 
@@ -271,7 +267,7 @@ export function MaxintelChat({ theme = "dark", actions }: ChatProps) {
           } catch {
             body = null;
           }
-          if (response.status === 401 || response.status === 402 || response.status === 503) {
+          if ([401, 402, 403, 404, 409, 503].includes(response.status)) {
             const code =
               typeof body === "object" && body !== null && "code" in body
                 ? body.code
@@ -342,6 +338,11 @@ export function MaxintelChat({ theme = "dark", actions }: ChatProps) {
     (text: string, retry = false) => {
       const content = text.trim();
       if (!content || isStreaming || access !== "ready") return;
+      if (content.length > 4000) {
+        setInputError("Messages must be 4,000 characters or fewer.");
+        return;
+      }
+      setInputError(null);
 
       const conversationId = activeConversation?.id ?? newId();
       const conversation =
@@ -385,7 +386,7 @@ export function MaxintelChat({ theme = "dark", actions }: ChatProps) {
         return next.sort((left, right) => right.updatedAt - left.updatedAt);
       });
       setActiveId(conversationId);
-      void streamReply(conversationId, newId(), history, newId());
+      void streamReply(conversationId, history, newId());
     },
     [access, activeConversation, isStreaming, streamReply],
   );
@@ -394,6 +395,7 @@ export function MaxintelChat({ theme = "dark", actions }: ChatProps) {
     if (isStreaming) return;
     setActiveId(null);
     setInput("");
+    setInputError(null);
   };
 
   const removeConversation = (conversationId: string) => {
@@ -523,10 +525,11 @@ export function MaxintelChat({ theme = "dark", actions }: ChatProps) {
                     theme={theme}
                     disabled={access !== "ready"}
                     streaming={isStreaming}
-                    onChange={setInput}
+                    onChange={(value) => { setInput(value); setInputError(null); }}
                     onSend={() => sendMessage(input)}
                     onStop={() => abortRef.current?.abort()}
                   />
+                  {inputError && <p role="alert" className="mt-2 text-sm text-red-500">{inputError}</p>}
                   <p className={`mt-2 text-center text-xs ${dark ? "text-slate-500" : "text-slate-400"}`}>
                     Conversation history is saved in this browser for your signed-in account.
                   </p>
