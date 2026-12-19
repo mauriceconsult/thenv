@@ -1,90 +1,60 @@
-# Billing owner rewrite recovery handoff
+# Billing owner rewrite: implemented, unverified; not enabled
 
-This is an incomplete recovery, not a working implementation. The source
-checkout at `D:\maxnovate` was left unchanged. This branch is based on
-`master` at `7f5eb2b7c2c81efd73146650522ea2b0d679412d`.
+This file must be removed or moved before merge. The source checkout at
+`D:\maxnovate` was left unchanged. Do not copy from it. This branch is based
+on `master` at `7f5eb2b7c2c81efd73146650522ea2b0d679412d`.
 
 ## Current recovery status
 
 The access prompts, verified-member billing summary, admin self-assignment,
 and messages-only chat UI are implemented. The full configured suite passed
-128 tests and TypeScript passed without diagnostics. The live integration
-test is not included in the test script and was not run. No live Manager,
-Maxintel, or payment behavior was verified. CHAT_ENABLED remains off by
-default; do not enable it without the documented prerequisites and approval.
+128 tests. The live integration test is excluded from the test script and was
+not run. No live Manager, Maxintel, or payment behavior was verified.
+`CHAT_ENABLED` defaults off; do not enable it without the prerequisites below
+and explicit approval.
 
 Outstanding cross-repository work includes Manager read-only lookup, external
 ID and no-restore upsert; studio owner-on-payment wiring; Maxintel product
-registration and product-only trusted owner header; and a reviewed mapping
-import for real users. The other follow-ups below remain open. The original
-identity contract contains historical descriptions of Maxnovate's old Clerk
-proxy; the owner-based product flow in this handoff supersedes those details.
+registration and its product-only trusted owner header; and a reviewed mapping
+import for real users. The original identity contract contains historical
+descriptions of the old Maxnovate Clerk proxy; the owner-based product flow
+in this handoff supersedes those details.
 
-## Surviving untracked files
+## TypeScript baseline
 
-All nine files below contained no NUL bytes and were copied with their paths.
-Each copy was verified for absence of NUL bytes, identical size and SHA-256:
+Clean as of HEAD `b995642`: `tsc --noEmit --incremental false --pretty false`
+completed without diagnostics. Earlier diagnostics are under Recovery history.
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| `app/api/maxintel/chat/access/route.ts` | 2936 | `8ff5f16de88828e2b0e823e4bb588e55f23f403137b26686231c5d4fc2d0dd24` |
-| `app/api/maxintel/chat/route.ts` | 1649 | `bb052940af87463e1cf2e38c98e8c3e71f5901b8e6e17e63c5bce8bc7b16578a` |
-| `app/chat/page.tsx` | 149 | `0b417848f5b238c56f7f04b784d8b2b0abdc21af8eeb0b3a916636630051b8d5` |
-| `components/maxintel-chat/chat-input.tsx` | 2425 | `a5841222d02ea82214ecb93910e2f4fed186a7a126bc0d8f3f3740919abd91cf` |
-| `components/maxintel-chat/chat.tsx` | 21201 | `2a0b30a0a75b8ebe40788775fb7dc1e21fe36df5aa35a3884b96c6ae668415fc` |
-| `components/maxintel-chat/index.ts` | 161 | `7d8b5159a943d20aeb175119ca4239e029ff6a593154b3f40a34e2126505049d` |
-| `components/maxintel-chat/message-list.tsx` | 3770 | `32fb74d7b4419a72fac03a303e4d6a4084378230fc4664553ac44a8611ba7d79` |
-| `docs/manager-identity-contract.md` | 9324 | `a3cbbef93aca2f7e404b1834fdcef90f140dddc187376316528a573b33f369bb` |
-| `lib/maxintel-return-path.ts` | 631 | `67a05ff6128f5d93fdafffbc23adde037f39effdf387324bbff3efc1c5c5a3f0` |
+## Markdown dependencies
 
-## All-NUL untracked files not copied
+`react-markdown` `^10.1.0` and `remark-gfm` `^4.0.1` are present in both
+`package.json` and `package-lock.json`, with locked versions `10.1.0` and
+`4.0.1` respectively. Commit `0ce0ebb` added them.
 
-Each file below consisted entirely of NUL bytes:
+## Before enabling CHAT_ENABLED
 
-| File | Bytes |
-| --- | ---: |
-| `app/(dashboard)/(routes)/org/billing/page.tsx` | 4134 |
-| `app/api/org-billing/owner/route.ts` | 4107 |
-| `app/api/webhooks/clerk/route.ts` | 1456 |
-| `components/maxintel-chat/access-prompt.tsx` | 5767 |
-| `components/maxintel-chat/types.ts` | 822 |
-| `components/org-billing/owner-transfer-form.tsx` | 2773 |
-| `lib/maxintel-chat-request.ts` | 2124 |
-| `lib/maxintel-server.ts` | 1052 |
-| `lib/org-billing/access.ts` | 1519 |
-| `lib/org-billing/clerk.ts` | 1300 |
-| `lib/org-billing/manager-user-resolver.ts` | 755 |
-| `lib/org-billing/owners.ts` | 4529 |
+- [ ] Maxintel registers maxnovate and accepts the owner `x-manager-user-id`
+      header on secret-authenticated product calls only, never Clerk calls.
+- [ ] Validate both migrations on a disposable database and decide and test
+      their rollbacks before deployment.
+- [ ] Import real-user mappings from a person-reviewed file.
+- [ ] Pass the excluded integration test and staging verification with test
+      accounts, including billing and payment behavior.
+- [ ] Triage the npm audit findings; `next` is a direct critical dependency.
+- [ ] Obtain explicit approval before enabling chat.
 
-## Known missing dependencies
+## Configuration and line endings
 
-- Both copied `app/api/maxintel/chat` routes import the lost
-  `lib/maxintel-server.ts`.
-- `components/maxintel-chat/chat-input.tsx` and `message-list.tsx` import types
-  from the lost `components/maxintel-chat/types.ts`.
-- `components/maxintel-chat/chat.tsx` imports both lost
-  `components/maxintel-chat/access-prompt.tsx` and `types.ts`; its calls to
-  the two chat routes also depend on the missing server helper.
-- `components/maxintel-chat/index.ts` directly exports the missing types and
-  re-exports `chat.tsx`; `app/chat/page.tsx` depends on `chat.tsx` and
-  therefore inherits its missing dependencies.
-- No direct dependency on an all-NUL file was identified in the copied
-  `docs/manager-identity-contract.md` or `lib/maxintel-return-path.ts`.
+Chat configuration names and secret-handling rules are in
+[README.md, Chat configuration](README.md#chat-configuration).
 
-The original checkout also had tracked modifications that were not copied:
+`.gitattributes` sets `* text=auto eol=lf`, and this clone has
+`core.autocrlf=input`. The index has no `i/crlf` or `i/mixed` files; the
+CR test enforces LF index content. Some working files remain CRLF in the
+tree only. Do not bulk-convert working files.
 
-```text
- README.md         |   16 +
- package-lock.json | 1597 +++++++++++++++++++++++++++++++++++++++++++++++++++--
- package.json      |    2 +
- 3 files changed, 1554 insertions(+), 61 deletions(-)
-```
-
-The original `package.json` adds `react-markdown` at `^10.1.0` and
-`remark-gfm` at `^4.0.1`. The copied `message-list.tsx` imports both. Neither
-the manifest change nor `package-lock.json` was copied; decide whether to add
-the packages and regenerate the lockfile. Recover or reconstruct the missing
-files and validate the application before using this WIP.
+The staged checker is outside the repository at
+`C:\Users\Maurice Consultant\.copilot\session-state\dd1fadca-3434-4b35-9883-fc999a495895\files\check-staged.mjs`.
 
 ## Interim chat guard and owner trust boundary
 
@@ -191,29 +161,6 @@ transaction. Investigate database audit records before retrying if a report
 write fails after the database transaction has committed. No Manager calls
 are made by the importer.
 
-## TypeScript baseline
-
-On the recovery branch, `tsc --noEmit --incremental false --pretty false`
-exited with code 2 and reported the following 14 diagnostics. The missing
-Markdown packages are pending the separately approved dependency step.
-
-```text
-app/api/maxintel/chat/access/route.ts(5,8): error TS2307: Cannot find module '@/lib/maxintel-server' or its corresponding type declarations.
-app/api/maxintel/chat/route.ts(5,8): error TS2307: Cannot find module '@/lib/maxintel-server' or its corresponding type declarations.
-components/maxintel-chat/chat-input.tsx(4,32): error TS2307: Cannot find module './types' or its corresponding type declarations.
-components/maxintel-chat/chat.tsx(6,30): error TS2307: Cannot find module './access-prompt' or its corresponding type declarations.
-components/maxintel-chat/chat.tsx(15,8): error TS2307: Cannot find module './types' or its corresponding type declarations.
-components/maxintel-chat/chat.tsx(338,50): error TS7006: Parameter 'message' implicitly has an 'any' type.
-components/maxintel-chat/chat.tsx(347,48): error TS7006: Parameter 'message' implicitly has an 'any' type.
-components/maxintel-chat/chat.tsx(357,50): error TS7006: Parameter 'message' implicitly has an 'any' type.
-components/maxintel-chat/chat.tsx(369,50): error TS7006: Parameter 'message' implicitly has an 'any' type.
-components/maxintel-chat/chat.tsx(402,44): error TS7006: Parameter 'message' implicitly has an 'any' type.
-components/maxintel-chat/index.ts(8,8): error TS2307: Cannot find module './types' or its corresponding type declarations.
-components/maxintel-chat/message-list.tsx(3,27): error TS2307: Cannot find module 'react-markdown' or its corresponding type declarations.
-components/maxintel-chat/message-list.tsx(4,23): error TS2307: Cannot find module 'remark-gfm' or its corresponding type declarations.
-components/maxintel-chat/message-list.tsx(6,45): error TS2307: Cannot find module './types' or its corresponding type declarations.
-```
-
 ## Dependency vulnerability follow-up
 
 On December 19, `npm audit` reported 51 vulnerabilities: 3 low,
@@ -231,3 +178,111 @@ On December 19, `npm audit` reported 51 vulnerabilities: 3 low,
 Production status is based on `npm audit --omit=dev`, not proof that a
 particular vulnerability is exploitable at runtime. Review and remediate
 these separately; no `npm audit fix` was run.
+
+## Recovery history
+
+### Surviving untracked files
+
+All nine files below contained no NUL bytes and were copied with their paths.
+Each copy was verified for absence of NUL bytes, identical size and SHA-256:
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `app/api/maxintel/chat/access/route.ts` | 2936 | `8ff5f16de88828e2b0e823e4bb588e55f23f403137b26686231c5d4fc2d0dd24` |
+| `app/api/maxintel/chat/route.ts` | 1649 | `bb052940af87463e1cf2e38c98e8c3e71f5901b8e6e17e63c5bce8bc7b16578a` |
+| `app/chat/page.tsx` | 149 | `0b417848f5b238c56f7f04b784d8b2b0abdc21af8eeb0b3a916636630051b8d5` |
+| `components/maxintel-chat/chat-input.tsx` | 2425 | `a5841222d02ea82214ecb93910e2f4fed186a7a126bc0d8f3f3740919abd91cf` |
+| `components/maxintel-chat/chat.tsx` | 21201 | `2a0b30a0a75b8ebe40788775fb7dc1e21fe36df5aa35a3884b96c6ae668415fc` |
+| `components/maxintel-chat/index.ts` | 161 | `7d8b5159a943d20aeb175119ca4239e029ff6a593154b3f40a34e2126505049d` |
+| `components/maxintel-chat/message-list.tsx` | 3770 | `32fb74d7b4419a72fac03a303e4d6a4084378230fc4664553ac44a8611ba7d79` |
+| `docs/manager-identity-contract.md` | 9324 | `a3cbbef93aca2f7e404b1834fdcef90f140dddc187376316528a573b33f369bb` |
+| `lib/maxintel-return-path.ts` | 631 | `67a05ff6128f5d93fdafffbc23adde037f39effdf387324bbff3efc1c5c5a3f0` |
+
+### All-NUL untracked files not copied
+
+Each file below consisted entirely of NUL bytes:
+
+| File | Bytes |
+| --- | ---: |
+| `app/(dashboard)/(routes)/org/billing/page.tsx` | 4134 |
+| `app/api/org-billing/owner/route.ts` | 4107 |
+| `app/api/webhooks/clerk/route.ts` | 1456 |
+| `components/maxintel-chat/access-prompt.tsx` | 5767 |
+| `components/maxintel-chat/types.ts` | 822 |
+| `components/org-billing/owner-transfer-form.tsx` | 2773 |
+| `lib/maxintel-chat-request.ts` | 2124 |
+| `lib/maxintel-server.ts` | 1052 |
+| `lib/org-billing/access.ts` | 1519 |
+| `lib/org-billing/clerk.ts` | 1300 |
+| `lib/org-billing/manager-user-resolver.ts` | 755 |
+| `lib/org-billing/owners.ts` | 4529 |
+
+### Dependencies missing at recovery
+
+- Both copied `app/api/maxintel/chat` routes import the lost
+  `lib/maxintel-server.ts`.
+- `components/maxintel-chat/chat-input.tsx` and `message-list.tsx` import types
+  from the lost `components/maxintel-chat/types.ts`.
+- `components/maxintel-chat/chat.tsx` imports both lost
+  `components/maxintel-chat/access-prompt.tsx` and `types.ts`; its calls to
+  the two chat routes also depend on the missing server helper.
+- `components/maxintel-chat/index.ts` directly exports the missing types and
+  re-exports `chat.tsx`; `app/chat/page.tsx` depends on `chat.tsx` and
+  therefore inherits its missing dependencies.
+- No direct dependency on an all-NUL file was identified in the copied
+  `docs/manager-identity-contract.md` or `lib/maxintel-return-path.ts`.
+
+The original checkout also had tracked modifications that were not copied:
+
+```text
+ README.md         |   16 +
+ package-lock.json | 1597 +++++++++++++++++++++++++++++++++++++++++++++++++++--
+ package.json      |    2 +
+ 3 files changed, 1554 insertions(+), 61 deletions(-)
+```
+
+The original manifest and lockfile were not copied. The required Markdown
+dependencies were installed separately in commit `0ce0ebb`.
+
+### Reconstruction of lost files
+
+The following commits first reconstructed each lost path; later commits may
+have revised it. The original all-NUL files were not copied.
+
+| Lost path | Reconstruction commit |
+| --- | --- |
+| `app/(dashboard)/(routes)/org/billing/page.tsx` | `c3eb27f`; form integrated in `b995642` |
+| `app/api/org-billing/owner/route.ts` | `dbff09a`; member reads in `c3eb27f` |
+| `app/api/webhooks/clerk/route.ts` | `daa4407` |
+| `components/maxintel-chat/access-prompt.tsx` | `9ac35d5` |
+| `components/maxintel-chat/types.ts` | `2fa114b` |
+| `components/org-billing/owner-transfer-form.tsx` | `b995642` |
+| `lib/maxintel-chat-request.ts` | `55b5ed8` |
+| `lib/maxintel-server.ts` | `2fa114b`; rewritten for owner-based chat in `55b5ed8` |
+| `lib/org-billing/access.ts` | `6fb8051` |
+| `lib/org-billing/clerk.ts` | `96c3087` |
+| `lib/org-billing/manager-user-resolver.ts` | `923be68` |
+| `lib/org-billing/owners.ts` | Not recreated; self-assignment is implemented in the owner route from `dbff09a`. |
+
+### TypeScript diagnostics at recovery
+
+On the recovery branch, `tsc --noEmit --incremental false --pretty false`
+exited with code 2 and reported the following 14 diagnostics. The missing
+Markdown packages were pending at that time; they have since been installed.
+
+```text
+app/api/maxintel/chat/access/route.ts(5,8): error TS2307: Cannot find module '@/lib/maxintel-server' or its corresponding type declarations.
+app/api/maxintel/chat/route.ts(5,8): error TS2307: Cannot find module '@/lib/maxintel-server' or its corresponding type declarations.
+components/maxintel-chat/chat-input.tsx(4,32): error TS2307: Cannot find module './types' or its corresponding type declarations.
+components/maxintel-chat/chat.tsx(6,30): error TS2307: Cannot find module './access-prompt' or its corresponding type declarations.
+components/maxintel-chat/chat.tsx(15,8): error TS2307: Cannot find module './types' or its corresponding type declarations.
+components/maxintel-chat/chat.tsx(338,50): error TS7006: Parameter 'message' implicitly has an 'any' type.
+components/maxintel-chat/chat.tsx(347,48): error TS7006: Parameter 'message' implicitly has an 'any' type.
+components/maxintel-chat/chat.tsx(357,50): error TS7006: Parameter 'message' implicitly has an 'any' type.
+components/maxintel-chat/chat.tsx(369,50): error TS7006: Parameter 'message' implicitly has an 'any' type.
+components/maxintel-chat/chat.tsx(402,44): error TS7006: Parameter 'message' implicitly has an 'any' type.
+components/maxintel-chat/index.ts(8,8): error TS2307: Cannot find module './types' or its corresponding type declarations.
+components/maxintel-chat/message-list.tsx(3,27): error TS2307: Cannot find module 'react-markdown' or its corresponding type declarations.
+components/maxintel-chat/message-list.tsx(4,23): error TS2307: Cannot find module 'remark-gfm' or its corresponding type declarations.
+components/maxintel-chat/message-list.tsx(6,45): error TS2307: Cannot find module './types' or its corresponding type declarations.
+```
