@@ -86,6 +86,16 @@ the request body, headers, query, or Clerk token. The caller is not the
 billing identity, and the secret must never be logged. A Maxnovate
 secret-authenticated route requiring a user identity remains a stop condition.
 
+## Approved recovery decisions
+
+- Each Clerk organization has its own billing owner. Resolve Manager users
+  only from stored mappings; do not query or upsert users.
+- Make only the `/chat` page public in the routes/proxy step; signed-out
+  chat API requests must return 401 with a test for each route.
+- Validate chat requests with caps of 20 messages and 4,000 characters.
+- Platform authentication is per-route; leave Clerk OAuth routes unchanged.
+- Write files with LF line endings and check CR and NUL after each write.
+
 ## Organization billing migration
 
 The SQL in `prisma/migrations/20261219120000_org_billing_owner/migration.sql`
