@@ -148,6 +148,23 @@ been applied or validated against a database. Its separate down script is
 manual-only and would delete audit history. Decide whether Clerk webhook
 mapping changes should also write MaxintelMappingAudit records.
 
+## Mapping import
+
+The standalone `scripts/import-maxintel-mappings.mjs` script accepts a
+person-reviewed JSON array or CSV containing only `clerkUserId`,
+`managerUserId` and `email`. A database connection is required even for
+dry-run conflict checks. Apply the required migrations through the approved
+deployment process before use; they have not been applied here.
+
+Run `node scripts/import-maxintel-mappings.mjs <reviewed-file> --report <new-report-outside-repo>`
+for a dry run. Add `--apply --actor <operator-label>` only after reviewing
+the input and dry-run report. The output path must not already exist. Any
+invalid, duplicate or database-conflicting row rejects the entire apply;
+mappings and audit records are created together in one serializable
+transaction. Investigate database audit records before retrying if a report
+write fails after the database transaction has committed. No Manager calls
+are made by the importer.
+
 ## TypeScript baseline
 
 On the recovery branch, `tsc --noEmit --incremental false --pretty false`
