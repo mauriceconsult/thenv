@@ -56,7 +56,8 @@ export const maxintel: MaxintelContract = {
       headers: {
         "Content-Type": "application/json",
         Accept: "text/event-stream, application/json",
-        "x-product-key": secret,
+        "x-product-id": "maxnovate",
+        "x-product-secret": secret,
         "x-manager-user-id": managerUserId,
       },
       body: JSON.stringify({ conversationId: randomUUID(), messageId: randomUUID(), messages }),

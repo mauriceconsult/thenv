@@ -72,9 +72,11 @@ test("sends only validated messages and the owner's stored UUID, and passes thro
   expect(fetch).toHaveBeenCalledOnce();
   const [url, options] = vi.mocked(fetch).mock.calls[0];
   expect(String(url)).toBe("https://maxintel.example.test/platform/chat");
-  expect(options.headers["x-product-key"]).toBe("simulated-product-secret");
+  expect(options.headers["x-product-id"]).toBe("maxnovate");
+  expect(options.headers["x-product-secret"]).toBe("simulated-product-secret");
   expect(options.headers["x-manager-user-id"]).toBe(ownerId);
   expect(options.headers.Authorization).toBeUndefined();
+  expect(options.headers["authorization"]).toBeUndefined();
   expect(options.signal).toBe(req.signal);
   const sent = JSON.parse(options.body);
   expect(sent.messages).toEqual(messages);
