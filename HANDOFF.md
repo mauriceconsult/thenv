@@ -7,18 +7,21 @@ on `master` at `7f5eb2b7c2c81efd73146650522ea2b0d679412d`.
 ## Current recovery status
 
 The access prompts, verified-member billing summary, admin self-assignment,
-and messages-only chat UI are implemented. The full configured suite passed
-128 tests. The live integration test is excluded from the test script and was
-not run. No live Manager, Maxintel, or payment behavior was verified.
+and messages-only chat UI are implemented. Local tests do not establish live
+Manager, Maxintel, or payment behavior. The live integration test and staging
+checks below remain outstanding.
 `CHAT_ENABLED` defaults off; do not enable it without the prerequisites below
 and explicit approval.
 
-Outstanding cross-repository work includes Manager read-only lookup, external
-ID and no-restore upsert; studio owner-on-payment wiring; Maxintel product
-registration and its product-only trusted owner header; and a reviewed mapping
-import for real users. The original identity contract contains historical
-descriptions of the old Maxnovate Clerk proxy; the owner-based product flow
-in this handoff supersedes those details.
+The Maxintel product-chat dependency is commit 6e994df. Its deployment and
+behavior in the target environment have not been verified here. Provisioning
+the dedicated product chat secret is deferred; do not generate, expose, or
+record its value in this handoff. Outstanding cross-repository work also
+includes Manager read-only lookup, external ID and no-restore upsert; studio
+owner-on-payment wiring; and a reviewed mapping import for real users. The
+approved owner flow itself resolves only stored mappings. The original identity
+contract contains historical descriptions of the old Maxnovate Clerk proxy;
+the owner-based product flow in this handoff supersedes those details.
 
 ## TypeScript baseline
 
@@ -33,15 +36,30 @@ completed without diagnostics. Earlier diagnostics are under Recovery history.
 
 ## Before enabling CHAT_ENABLED
 
-- [ ] Maxintel registers maxnovate and accepts the owner `x-manager-user-id`
-      header on secret-authenticated product calls only, never Clerk calls.
+- [ ] Verify Maxintel commit 6e994df is deployed to the target environment and
+      validate the product-only owner trust boundary and billing signals.
+- [ ] Provision the dedicated product chat secret through the approved secret
+      manager, configure both services, and verify isolation from other products;
+      never put its value in source control, logs, or this handoff.
 - [ ] Validate both migrations on a disposable database and decide and test
       their rollbacks before deployment.
-- [ ] Import real-user mappings from a person-reviewed file.
-- [ ] Pass the excluded integration test and staging verification with test
-      accounts, including billing and payment behavior.
-- [ ] Triage the npm audit findings; `next` is a direct critical dependency.
-- [ ] Obtain explicit approval before enabling chat.
+- [ ] Import real-user mappings from a person-reviewed file after dry-run review.
+- [ ] Complete the staging checks below and the excluded integration test.
+- [ ] Triage the npm audit findings, confirm deployment and rollback plans,
+      and obtain explicit approval before enabling chat.
+
+## Staging checks still needed
+
+- [ ] With chat disabled, confirm both chat endpoints fail closed without an
+      upstream call. In an isolated test configuration, verify missing-secret
+      behavior and restore the disabled setting afterward.
+- [ ] With test accounts, verify signed-out and organization membership checks,
+      billing-owner assignment, reviewed mappings, and owner membership changes.
+- [ ] Verify the owner identity is used for product billing and cannot be
+      supplied by the browser or a Clerk-session call; test product isolation.
+- [ ] Exercise a successful streamed response, no subscription, insufficient
+      credit, rate limiting, and upstream unavailability; check the UI prompts
+      and retry behavior. Verify billing and payment behavior end to end.
 
 ## Configuration and line endings
 
@@ -92,7 +110,8 @@ The access endpoint checks local eligibility only and reports that billing
 has not been checked.
 Manager data is user-scoped; a positive balance alone does not establish the
 cost of a chat. Keep production chat guarded by default with CHAT_ENABLED off
-until Maxintel recognizes maxnovate and the user approves enabling it.
+until the Maxintel dependency is deployed and verified, the pre-enable
+checklist is complete, and the user approves enabling it.
 
 ## Owner assignment
 
@@ -109,18 +128,19 @@ add a consent-based transfer flow: a proposal record, acceptance in the
 proposed owner's own session, expiry, cancellation, audit, and notification.
 Until then, an admin can assign only themselves.
 
-## Required Maxintel changes
+## Maxintel dependency
 
-- Register maxnovate as a product with its own server-only secret. Test that
-  each product secret works only for its intended product.
-- Accept x-manager-user-id as the billing owner only on secret-authenticated
-  product calls, never on Clerk-session calls. Do not reuse another product.
-- Keep and document the product-chat billing signals: HTTP 402 with code and
-  reason billing_required for no subscription, and HTTP 402 with code and
-  reason insufficient_credit for insufficient credit. The former maps to
-  Maxnovate's no_subscription state.
-- Optionally provide a secret-only billing-state route; the approved chat
-  flow does not depend on it.
+Commit 6e994df is the required Maxintel product-chat dependency. Confirm it
+is deployed and verify the following contract in staging before enabling chat:
+
+- Maxnovate has its own server-only product secret, isolated from other products.
+- The billing-owner x-manager-user-id is trusted only on secret-authenticated
+  product calls, never on Clerk-session calls.
+- Product chat returns HTTP 402 with code and reason billing_required for no
+  subscription, or insufficient_credit for insufficient credit. The former
+  maps to Maxnovate's no_subscription state.
+- A secret-only billing-state route is optional; the approved chat flow does
+  not depend on it.
 
 ## Environment example follow-up
 
