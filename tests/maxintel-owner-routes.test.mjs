@@ -52,7 +52,7 @@ test.each([["access", GET], ["chat", POST]])("%s is guarded when CHAT_ENABLED is
   vi.stubEnv("CHAT_ENABLED", "");
   const response = await handler(request());
   expect(response.status).toBe(503);
-  expect(await response.json()).toMatchObject({ code: "manager_unavailable" });
+  expect(await response.json()).toMatchObject({ code: "chat_disabled" });
   expect(fetch).not.toHaveBeenCalled();
 });
 

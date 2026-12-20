@@ -58,7 +58,7 @@ The staged checker is outside the repository at
 
 ## Interim chat guard and owner trust boundary
 
-Both chat handlers return 503 with code manager_unavailable when CHAT_ENABLED
+Both chat handlers return 503 with code chat_disabled when CHAT_ENABLED
 is not enabled, without calling Maxintel or obtaining a Clerk token. The
 handlers and proxy return 401 for signed-out chat API requests, and only the
 chat page was added to the public-route matcher. The chat UI sends only the

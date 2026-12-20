@@ -12,6 +12,7 @@ describe("chat access prompts", () => {
     ["owner_not_found", "Maxintel account needed"],
     ["no_subscription", "Subscription needed"],
     ["insufficient_credit", "Insufficient credit"],
+    ["chat_disabled", "Chat unavailable"],
   ] as const)("shows the distinct %s prompt", (state, title) => {
     expect(accessPrompt(state, actions, false).title).toBe(title);
     expect(stateFromCode(state)).toBe(state);

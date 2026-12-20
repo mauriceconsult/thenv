@@ -13,6 +13,7 @@ export type ChatAccessState =
   | "owner_not_found"
   | "no_subscription"
   | "insufficient_credit"
+  | "chat_disabled"
   | "manager_unavailable";
 
 export type ChatActions = {

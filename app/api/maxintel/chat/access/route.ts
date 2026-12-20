@@ -9,7 +9,7 @@ export async function GET(): Promise<Response> {
     console.error("[maxintel-chat] Authentication unavailable");
     return chatFailureResponse("manager_unavailable");
   }
-  if (!chatEnabled()) return chatFailureResponse("manager_unavailable");
+  if (!chatEnabled()) return chatFailureResponse("chat_disabled");
 
   try {
     assertMaxintelConfigured();

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { AccessDenied } from "./org-billing/access";
 import type { MaxintelContract } from "./org-billing/maxintel-contract";
 
-type ChatFailure = AccessDenied["status"] | "no_subscription" | "insufficient_credit" | "manager_unavailable";
+type ChatFailure = AccessDenied["status"] | "no_subscription" | "insufficient_credit" | "chat_disabled" | "manager_unavailable";
 
 const failures: Record<ChatFailure, { status: number; error: string }> = {
   signed_out: { status: 401, error: "Authentication required" },
@@ -13,6 +13,7 @@ const failures: Record<ChatFailure, { status: number; error: string }> = {
   owner_not_found: { status: 404, error: "Billing owner account was not found" },
   no_subscription: { status: 402, error: "An active Maxintel subscription is required" },
   insufficient_credit: { status: 402, error: "Insufficient credits" },
+  chat_disabled: { status: 503, error: "Chat is disabled" },
   manager_unavailable: { status: 503, error: "Chat service is unavailable" },
 };
 

@@ -14,7 +14,7 @@ export async function POST(request: Request): Promise<Response> {
     console.error("[maxintel-chat] Authentication unavailable");
     return chatFailureResponse("manager_unavailable");
   }
-  if (!chatEnabled()) return chatFailureResponse("manager_unavailable");
+  if (!chatEnabled()) return chatFailureResponse("chat_disabled");
 
   if (new URL(request.url).search || identityHeaders.some((name) => request.headers.has(name))) {
     return Response.json({ error: "Invalid request", code: "invalid_request" }, { status: 400 });
