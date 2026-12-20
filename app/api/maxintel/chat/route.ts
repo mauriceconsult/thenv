@@ -1,6 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
 import { parseMaxintelChatRequest, readMaxintelChatBody } from "../../../../lib/maxintel-chat-request";
-import { chatEnabled, chatFailureResponse, handleMaxintelChatResponse, maxintel } from "../../../../lib/maxintel-server";
+import { chatEnabled, chatFailureResponse, chatSecretConfigured, handleMaxintelChatResponse, maxintel } from "../../../../lib/maxintel-server";
 import { runWithOwnerChatAccess } from "../../../../lib/org-billing/access";
 
 const identityHeaders = [
@@ -16,6 +16,7 @@ export async function POST(request: Request): Promise<Response> {
     return chatFailureResponse("manager_unavailable");
   }
   if (!chatEnabled()) return chatFailureResponse("chat_disabled");
+  if (!chatSecretConfigured()) return chatFailureResponse("chat_not_configured");
 
   if (new URL(request.url).search || identityHeaders.some((name) => request.headers.has(name))) {
     return Response.json({ error: "Invalid request", code: "invalid_request" }, { status: 400 });

@@ -14,6 +14,7 @@ export type ChatAccessState =
   | "no_subscription"
   | "insufficient_credit"
   | "chat_disabled"
+  | "chat_not_configured"
   | "manager_unavailable";
 
 export type ChatActions = {

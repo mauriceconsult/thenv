@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { AccessDenied } from "./org-billing/access";
 import type { MaxintelContract } from "./org-billing/maxintel-contract";
 
-type ChatFailure = AccessDenied["status"] | "no_subscription" | "insufficient_credit" | "chat_disabled" | "manager_unavailable";
+type ChatFailure = AccessDenied["status"] | "no_subscription" | "insufficient_credit" | "chat_disabled" | "chat_not_configured" | "manager_unavailable";
 
 const failures: Record<ChatFailure, { status: number; error: string }> = {
   signed_out: { status: 401, error: "Authentication required" },
@@ -14,6 +14,7 @@ const failures: Record<ChatFailure, { status: number; error: string }> = {
   no_subscription: { status: 402, error: "An active Maxintel subscription is required" },
   insufficient_credit: { status: 402, error: "Insufficient credits" },
   chat_disabled: { status: 503, error: "Chat is disabled" },
+  chat_not_configured: { status: 503, error: "Chat is not configured" },
   manager_unavailable: { status: 503, error: "Chat service is unavailable" },
 };
 
@@ -32,7 +33,7 @@ export function chatFailureResponse(code: ChatFailure): Response {
 function productConfiguration(): { url: URL; secret: string } {
   const base = process.env.MAXINTEL_API_URL;
   const productId = process.env.MAXINTEL_PRODUCT_ID;
-  const secret = process.env.MAXINTEL_PRODUCT_SECRET;
+  const secret = process.env.MAXNOVATE_PRODUCT_CHAT_SECRET;
   if (!base || productId !== "maxnovate" || !secret?.trim()) {
     throw new Error("Maxintel product chat is not configured");
   }
@@ -43,6 +44,10 @@ function productConfiguration(): { url: URL; secret: string } {
   }
   url.pathname = url.pathname.replace(/\/+$/, "") + "/platform/chat";
   return { url, secret };
+}
+
+export function chatSecretConfigured(): boolean {
+  return Boolean(process.env.MAXNOVATE_PRODUCT_CHAT_SECRET?.trim());
 }
 
 export function assertMaxintelConfigured(): void {

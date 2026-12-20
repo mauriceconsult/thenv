@@ -26,6 +26,7 @@ export function accessPrompt(state: ChatAccessState, actions: ChatActions, isAdm
       : { title: "Insufficient credit", description: "The billing owner needs more Maxintel credit. Billing is not configured." };
     case "ready": return { title: "Chat ready", description: "Chat is ready." };
     case "chat_disabled": return { title: "Chat unavailable", description: "Chat is currently disabled. Please try again later." };
+    case "chat_not_configured": return { title: "Chat not configured", description: "Chat is not configured yet. Please try again later." };
     case "manager_unavailable": return { title: "Chat unavailable", description: "Chat is not available right now. Please try again later." };
   }
 }
@@ -34,7 +35,7 @@ export function stateFromCode(code: unknown): ChatAccessState {
   switch (code) {
     case "signed_out": case "no_organization": case "not_member": case "not_linked":
     case "billing_required": case "no_owner": case "owner_not_member": case "owner_not_found":
-    case "no_subscription": case "insufficient_credit": case "chat_disabled": return code;
+    case "no_subscription": case "insufficient_credit": case "chat_disabled": case "chat_not_configured": return code;
     default: return "manager_unavailable";
   }
 }

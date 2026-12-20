@@ -1,5 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
-import { assertMaxintelConfigured, chatEnabled, chatFailureResponse } from "../../../../../lib/maxintel-server";
+import { assertMaxintelConfigured, chatEnabled, chatFailureResponse, chatSecretConfigured } from "../../../../../lib/maxintel-server";
 import { getOwnerChatAccess } from "../../../../../lib/org-billing/access";
 
 export async function GET(): Promise<Response> {
@@ -10,6 +10,7 @@ export async function GET(): Promise<Response> {
     return chatFailureResponse("manager_unavailable");
   }
   if (!chatEnabled()) return chatFailureResponse("chat_disabled");
+  if (!chatSecretConfigured()) return chatFailureResponse("chat_not_configured");
 
   try {
     assertMaxintelConfigured();

@@ -26,7 +26,7 @@ beforeEach(() => {
   vi.stubEnv("CHAT_ENABLED", "true");
   vi.stubEnv("MAXINTEL_API_URL", "https://maxintel.example.test");
   vi.stubEnv("MAXINTEL_PRODUCT_ID", "maxnovate");
-  vi.stubEnv("MAXINTEL_PRODUCT_SECRET", "simulated-product-secret");
+  vi.stubEnv("MAXNOVATE_PRODUCT_CHAT_SECRET", "simulated-product-secret");
   deps.auth.mockResolvedValue({ userId: "user_caller" });
   deps.currentMember.mockResolvedValue({ status: "member", member: { clerkOrgId: "org_current", clerkUserId: "user_caller" } });
   deps.member.mockResolvedValue({ clerkOrgId: "org_current", clerkUserId: "user_owner" });
@@ -53,6 +53,14 @@ test.each([["access", GET], ["chat", POST]])("%s is guarded when CHAT_ENABLED is
   const response = await handler(request());
   expect(response.status).toBe(503);
   expect(await response.json()).toMatchObject({ code: "chat_disabled" });
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+test.each([["access", GET], ["chat", POST]])("%s fails closed when the product chat secret is unset", async (_name, handler) => {
+  vi.stubEnv("MAXNOVATE_PRODUCT_CHAT_SECRET", "");
+  const response = await handler(request());
+  expect(response.status).toBe(503);
+  expect(await response.json()).toMatchObject({ code: "chat_not_configured" });
   expect(fetch).not.toHaveBeenCalled();
 });
 

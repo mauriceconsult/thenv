@@ -39,7 +39,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 - `MAXINTEL_API_URL`
 - `MAXINTEL_PRODUCT_ID`
-- `MAXINTEL_PRODUCT_SECRET`
+- `MAXNOVATE_PRODUCT_CHAT_SECRET` (deferred; not yet set)
 - `MAXINTEL_ACCOUNT_LINK_URL`
 - `MAXINTEL_BILLING_URL`
 - `CHAT_ENABLED` (defaults off)
