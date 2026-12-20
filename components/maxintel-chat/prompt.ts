@@ -32,6 +32,10 @@ export function accessPrompt(state: ChatAccessState, actions: ChatActions, isAdm
   }
 }
 
+export function stateFromChatFailure(status: number, code: unknown): ChatAccessState | null {
+  return [401, 402, 403, 404, 409, 429, 503].includes(status) ? stateFromCode(code) : null;
+}
+
 export function stateFromCode(code: unknown): ChatAccessState {
   switch (code) {
     case "signed_out": case "no_organization": case "not_member": case "not_linked":

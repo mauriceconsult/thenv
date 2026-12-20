@@ -6,7 +6,7 @@ import { MessageSquarePlus, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { AccessPrompt } from "./access-prompt";
 import { ChatInput } from "./chat-input";
 import { MessageList } from "./message-list";
-import { stateFromCode } from "./prompt";
+import { stateFromChatFailure, stateFromCode } from "./prompt";
 import { createChatMessages } from "./request";
 import type {
   ChatAccessState,
@@ -267,13 +267,12 @@ export function MaxintelChat({ theme = "dark", actions }: ChatProps) {
           } catch {
             body = null;
           }
-          if ([401, 402, 403, 404, 409, 503].includes(response.status)) {
-            const code =
-              typeof body === "object" && body !== null && "code" in body
-                ? body.code
-                : undefined;
-            setAccess(stateFromCode(code));
-          }
+          const code =
+            typeof body === "object" && body !== null && "code" in body
+              ? body.code
+              : undefined;
+          const failureState = stateFromChatFailure(response.status, code);
+          if (failureState) setAccess(failureState);
           const errorMessage =
             typeof body === "object" &&
             body !== null &&
