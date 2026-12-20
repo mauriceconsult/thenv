@@ -4,7 +4,8 @@ import { chatEnabled, chatFailureResponse, handleMaxintelChatResponse, maxintel 
 import { runWithOwnerChatAccess } from "../../../../lib/org-billing/access";
 
 const identityHeaders = [
-  "x-manager-user-id", "x-clerk-user-id", "x-clerk-org-id", "x-org-id", "x-user-id", "x-product-key",
+  "x-manager-user-id", "x-clerk-user-id", "x-clerk-org-id", "x-org-id", "x-user-id",
+  "x-product-id", "x-product-secret", "x-product-key", "authorization",
 ];
 
 export async function POST(request: Request): Promise<Response> {

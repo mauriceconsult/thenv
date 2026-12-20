@@ -135,7 +135,10 @@ test.each([
 
 test.each([
   { headers: { "x-manager-user-id": ownerId } },
+  { headers: { "x-product-id": "maxnovate" } },
+  { headers: { "x-product-secret": "spoof" } },
   { headers: { "x-product-key": "spoof" } },
+  { headers: { Authorization: "Bearer spoof" } },
   { url: "https://example.test/api/maxintel/chat?userId=spoof" },
 ])("rejects identity-bearing headers and query strings", async (options) => {
   const response = await POST(request({ messages }, options));
