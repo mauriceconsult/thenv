@@ -166,6 +166,23 @@ test("accepts the exact message and character limits", async () => {
   expect((await POST(request({ messages: atLimit }))).status).toBe(200);
 });
 
+test.each([
+  ["invalid_manager_user_id", maxintelBillingFixtures.invalidManagerUserId, 404, "owner_not_found"],
+  ["invalid_product_auth", maxintelBillingFixtures.unauthorized, 503, "service_unavailable"],
+  ["rate_limited", maxintelBillingFixtures.rateLimited, 429, "rate_limited"],
+  ["manager_unavailable", maxintelBillingFixtures.managerUnavailable, 503, "service_unavailable"],
+])("maps upstream %s to %s", async (_name, fixture, status, code) => {
+  vi.mocked(fetch).mockResolvedValue(Response.json(fixture.body, {
+    status: fixture.status,
+    headers: fixture.retryAfter ? { "Retry-After": String(fixture.retryAfter) } : undefined,
+  }));
+  const response = await POST(request());
+  expect(response.status).toBe(status);
+  expect(await response.json()).toMatchObject({ code });
+  if (code === "rate_limited") expect(response.headers.get("retry-after")).toBe("12");
+  expect(fetch).toHaveBeenCalledOnce();
+});
+
 test("aborting the request aborts the upstream fetch", async () => {
   const controller = new AbortController();
   vi.mocked(fetch).mockImplementation((_url, options) => new Promise((_resolve, reject) => {

@@ -7,7 +7,7 @@ export async function GET(): Promise<Response> {
     if (!(await auth()).userId) return chatFailureResponse("signed_out");
   } catch {
     console.error("[maxintel-chat] Authentication unavailable");
-    return chatFailureResponse("manager_unavailable");
+    return chatFailureResponse("service_unavailable");
   }
   if (!chatEnabled()) return chatFailureResponse("chat_disabled");
   if (!chatSecretConfigured()) return chatFailureResponse("chat_not_configured");
@@ -21,6 +21,6 @@ export async function GET(): Promise<Response> {
     });
   } catch {
     console.error("[maxintel-chat] Access check failed");
-    return chatFailureResponse("manager_unavailable");
+    return chatFailureResponse("service_unavailable");
   }
 }

@@ -13,7 +13,7 @@ export async function POST(request: Request): Promise<Response> {
     if (!(await auth()).userId) return chatFailureResponse("signed_out");
   } catch {
     console.error("[maxintel-chat] Authentication unavailable");
-    return chatFailureResponse("manager_unavailable");
+    return chatFailureResponse("service_unavailable");
   }
   if (!chatEnabled()) return chatFailureResponse("chat_disabled");
   if (!chatSecretConfigured()) return chatFailureResponse("chat_not_configured");
@@ -56,6 +56,6 @@ export async function POST(request: Request): Promise<Response> {
   } catch {
     if (request.signal.aborted) return new Response(null, { status: 499 });
     console.error("[maxintel-chat] Chat request failed");
-    return chatFailureResponse("manager_unavailable");
+    return chatFailureResponse("service_unavailable");
   }
 }
