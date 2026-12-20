@@ -15,7 +15,8 @@ export type ChatAccessState =
   | "insufficient_credit"
   | "chat_disabled"
   | "chat_not_configured"
-  | "manager_unavailable";
+  | "rate_limited"
+  | "service_unavailable";
 
 export type ChatActions = {
   identityLink: string | null;

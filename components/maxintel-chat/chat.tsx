@@ -157,21 +157,21 @@ export function MaxintelChat({ theme = "dark", actions }: ChatProps) {
         const body: unknown = await response.json();
         if (cancelled) return;
         if (typeof body !== "object" || body === null) {
-          setAccess("manager_unavailable");
+          setAccess("service_unavailable");
           return;
         }
         if (response.ok) {
           setAccess("ready");
         } else {
           setAccess(
-            "code" in body ? stateFromCode(body.code) : "manager_unavailable",
+            "code" in body ? stateFromCode(body.code) : "service_unavailable",
           );
         }
       })
       .catch((error: unknown) => {
         if (cancelled) return;
         console.error("[maxintel-chat] Access check failed", error);
-        setAccess("manager_unavailable");
+        setAccess("service_unavailable");
       });
 
     return () => {
@@ -203,7 +203,7 @@ export function MaxintelChat({ theme = "dark", actions }: ChatProps) {
       });
       const body: unknown = await response.json();
       if (typeof body !== "object" || body === null) {
-        setAccess("manager_unavailable");
+        setAccess("service_unavailable");
         return;
       }
       setAccess(
@@ -211,11 +211,11 @@ export function MaxintelChat({ theme = "dark", actions }: ChatProps) {
           ? "ready"
           : "code" in body
             ? stateFromCode(body.code)
-            : "manager_unavailable",
+            : "service_unavailable",
       );
     } catch (error) {
       console.error("[maxintel-chat] Access retry failed", error);
-      setAccess("manager_unavailable");
+      setAccess("service_unavailable");
     }
   }, []);
 
