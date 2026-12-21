@@ -1,3 +1,5 @@
+BEGIN;
+
 -- CreateTable
 CREATE TABLE "OrgBillingOwner" (
     "id" TEXT NOT NULL,
@@ -60,3 +62,5 @@ CREATE UNIQUE INDEX "ClerkManagerUserMapping_managerUserId_key" ON "ClerkManager
 
 -- CreateIndex
 CREATE INDEX "OrgBillingAudit_clerkOrgId_createdAt_idx" ON "OrgBillingAudit"("clerkOrgId", "createdAt");
+
+COMMIT;

@@ -1,3 +1,5 @@
+BEGIN;
+
 -- Hand-written additive migration; not applied or database-validated.
 CREATE TABLE "MaxintelMappingAudit" (
     "id" TEXT NOT NULL,
@@ -16,3 +18,5 @@ CREATE TABLE "MaxintelMappingAudit" (
 CREATE INDEX "MaxintelMappingAudit_clerkUserId_idx" ON "MaxintelMappingAudit"("clerkUserId");
 CREATE INDEX "MaxintelMappingAudit_managerUserId_idx" ON "MaxintelMappingAudit"("managerUserId");
 CREATE INDEX "MaxintelMappingAudit_batchId_idx" ON "MaxintelMappingAudit"("batchId");
+
+COMMIT;
