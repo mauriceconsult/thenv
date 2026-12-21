@@ -41,8 +41,8 @@ completed without diagnostics. Earlier diagnostics are under Recovery history.
 - [ ] Provision the dedicated product chat secret through the approved secret
       manager, configure both services, and verify isolation from other products;
       never put its value in source control, logs, or this handoff.
-- [ ] Validate both migrations on a disposable database and decide and test
-      their rollbacks before deployment.
+- [ ] Review and approve the rollback scripts, backups, and deployment plan
+      before deploying the migrations.
 - [ ] Import real-user mappings from a person-reviewed file after dry-run review.
 - [ ] Complete the staging checks below and the excluded integration test.
 - [ ] Triage the npm audit findings, confirm deployment and rollback plans,
@@ -147,22 +147,59 @@ is deployed and verify the following contract in staging before enabling chat:
 Decide separately whether to add !.env.example to .gitignore so a chat
 configuration example can be tracked. No ignore rule was changed here.
 
+## Migration verification and recovery
+
+Commit `5a6ec67` added explicit transactions to the owner and mapping audit
+migrations, changing both migration checksums. On disposable PostgreSQL
+17.12, normal deployment passed; forced mid-migration failures left no new
+tables, and `migrate resolve --rolled-back` followed by re-deployment passed
+for each migration. Prisma reported an aborted transaction during the forced
+failures, and the unfinished history record could lack the original error log.
+Neither migration contains `CREATE INDEX CONCURRENTLY`.
+
+The migration-to-schema diff still shows Writer, Category, Article,
+ArticleView and Bookmark plus their indexes and foreign keys; the same diff
+was observed on origin/master at `7f5eb2b`, so this drift predates the branch.
+
+A read-only check of Neon `media_blog/main/neondb` found zero history records
+for either migration. The user confirmed that all Vercel environments,
+including overrides and custom environments, resolve to that database; this
+Vercel statement was not independently verified because its console returned
+HTTP 429. Active `maxintel-dev`, `instabiz`, and `lms` Neon databases also
+had zero matching records; the checked `lms` shadow database had no migration
+history table. Four archived branches were not checked and not unarchived:
+`dawn-king/maxhouse`, `botkit-mcp/production`, `platformer/production`, and
+`lms-branch/main`. Their migration status remains unknown. The user waived
+checking those archived branches for this change.
+
+For any affected database, stop deployment, verify the target and inspect its
+schema and migration history. Back up first and obtain explicit approval before
+any change to `_prisma_migrations`, including use of `migrate resolve`.
+
+- Failed migration: after backup and review, remove only confirmed leftovers
+  from that failed migration, then use `prisma migrate resolve --rolled-back`
+  for that migration and database before retrying deployment. Dropping objects
+  deletes data; never drop unrelated or pre-existing objects.
+- Manually applied migration: after confirming the schema matches, use
+  `prisma migrate resolve --applied` for that migration and database.
+- Checksum mismatch on an already-applied migration: investigate per database.
+  Never reset, and do not edit migration history without a backup and explicit
+  approval. `migrate resolve` is not a generic checksum-repair command.
+
 ## Organization billing migration
 
-The SQL in `prisma/migrations/20261219120000_org_billing_owner/migration.sql`
-was written by hand because `prisma migrate dev --create-only` requires a
-database. The Prisma schema validates, and the SQL statements match an
-offline schema-to-schema Prisma diff. The migration has not been applied or
-validated against a database or its migration history.
-No rollback script was produced for this migration; plan and validate a
-separate rollback before deployment.
+The hand-written owner migration was applied and failure-tested only on a
+disposable database. A draft down script was tested in scratch; it drops four
+tables and deletes their data. Review and approve a backup and rollback plan
+before deployment. No owner down script has been added to the repository.
 
 ## Mapping audit migration
 
-The additive MaxintelMappingAudit migration was written by hand and has not
-been applied or validated against a database. Its separate down script is
-manual-only and would delete audit history. Decide whether Clerk webhook
-mapping changes should also write MaxintelMappingAudit records.
+The hand-written audit migration was applied and failure-tested only on a
+disposable database. Its original SQL comment predates those tests. The
+existing manual-only down script was tested in scratch and deletes audit
+history. Decide whether Clerk webhook mapping changes should also write
+MaxintelMappingAudit records.
 
 ## Mapping import
 
@@ -170,7 +207,8 @@ The standalone `scripts/import-maxintel-mappings.mjs` script accepts a
 person-reviewed JSON array or CSV containing only `clerkUserId`,
 `managerUserId` and `email`. A database connection is required even for
 dry-run conflict checks. Apply the required migrations through the approved
-deployment process before use; they have not been applied here.
+deployment process before use; disposable tests do not apply them to the
+target database.
 
 Run `node scripts/import-maxintel-mappings.mjs <reviewed-file> --report <new-report-outside-repo>`
 for a dry run. Add `--apply --actor <operator-label>` only after reviewing
