@@ -189,17 +189,20 @@ any change to `_prisma_migrations`, including use of `migrate resolve`.
 ## Organization billing migration
 
 The hand-written owner migration was applied and failure-tested only on a
-disposable database. A draft down script was tested in scratch; it drops four
-tables and deletes their data. Review and approve a backup and rollback plan
-before deployment. No owner down script has been added to the repository.
+disposable database. The manual-only `prisma/manual/20261219120000_org_billing_owner_down.sql`
+was tested in scratch; it drops four tables and deletes their data. It requires
+a verified backup and does not update Prisma migration history. Review the
+backup and rollback plan before deployment.
 
 ## Mapping audit migration
 
 The hand-written audit migration was applied and failure-tested only on a
 disposable database. Its original SQL comment predates those tests. The
-existing manual-only down script was tested in scratch and deletes audit
-history. Decide whether Clerk webhook mapping changes should also write
-MaxintelMappingAudit records.
+manual-only `prisma/manual/20261219144000_maxintel_mapping_audit_down.sql`
+was tested in scratch and deletes audit history. It requires a verified
+backup and does not update Prisma migration history. An older down script
+remains in `prisma/rollbacks`; do not run both. Decide whether Clerk webhook
+mapping changes should also write MaxintelMappingAudit records.
 
 ## Mapping import
 
